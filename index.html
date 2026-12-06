@@ -134,6 +134,13 @@
   .mc p{color:var(--dim);font-size:12.5px;line-height:1.45;margin-top:7px;min-height:54px;}
   .mc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;}
   .mc .ft .go{color:var(--mcc);}
+  /* featured mission: full-width, shot + body side by side */
+  .mc.feat{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;}
+  .mc.feat .mc-shot{aspect-ratio:16/9;border-bottom:0;border-right:1px solid var(--line);}
+  .mc.feat .mc-body{display:flex;flex-direction:column;justify-content:center;padding:26px 28px;}
+  .mc.feat h3{font-size:26px;}
+  .mc.feat p{font-size:13.5px;line-height:1.55;min-height:0;}
+  @media(max-width:760px){ .mc.feat{grid-template-columns:1fr;} .mc.feat .mc-shot{border-right:0;border-bottom:1px solid var(--line);} .mc.feat .mc-body{padding:16px 18px 18px;} .mc.feat h3{font-size:19px;} }
 
   /* log / experience */
   .log{font-family:var(--mono);font-size:12px;line-height:1.85;max-height:300px;overflow:auto;}
@@ -275,8 +282,8 @@
   .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:color-mix(in oklch,var(--bg) 60%,transparent);color:var(--ink);cursor:pointer;font-size:18px;display:grid;place-items:center;backdrop-filter:blur(6px);}
   .lb-nav:hover{border-color:var(--lc,var(--accent));color:var(--lc,var(--accent));}
   .lb-nav.prev{left:14px;} .lb-nav.next{right:14px;}
-  .lb-thumbs{display:flex;gap:10px;padding:14px 24px;border-top:1px solid var(--line);}
-  .lb-thumbs button{width:90px;height:56px;border-radius:8px;border:1px solid var(--line);background:#000 center/cover no-repeat;cursor:pointer;opacity:.5;transition:.2s;}
+  .lb-thumbs{display:flex;gap:10px;padding:14px 24px;border-top:1px solid var(--line);overflow-x:auto;}
+  .lb-thumbs button{flex:none;width:90px;height:56px;border-radius:8px;border:1px solid var(--line);background:#000 center/cover no-repeat;cursor:pointer;opacity:.5;transition:.2s;}
   .lb-thumbs button.on{opacity:1;border-color:var(--lc,var(--accent));box-shadow:0 0 0 1px var(--lc,var(--accent));}
 
   /* enriched lightbox info column */
@@ -290,6 +297,7 @@
   .lb-info li::before{content:"";width:6px;height:6px;background:var(--lc,var(--accent));flex:none;margin-top:6px;border-radius:1px;}
   .lb-info .chips{display:flex;flex-wrap:wrap;gap:6px;}
   .lb-info .chips span{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:5px 9px;}
+  @media(min-width:761px){ .lb-info{contain:size;} } /* the shot sets the row height, long case studies scroll */
   @media(max-width:760px){ .lb-info{border-left:0;border-top:1px solid var(--line);} }
 
   /* contribution heatmap */
@@ -437,8 +445,16 @@
 
     <!-- missions / projects -->
     <section class="panel c12 lift">
-      <div class="ph"><span class="t">Missions · Projets</span><span class="x">04 ACTIVES</span></div>
+      <div class="ph"><span class="t">Missions · Projets</span><span class="x">05 ACTIVES</span></div>
       <div class="missions">
+        <div class="mc feat" style="--mcc:var(--c-coral)" data-case="focale">
+          <div class="mc-shot"><span class="badge">MSN-05</span><img src="portfolio/focale.webp" alt="Focale" loading="lazy" /></div>
+          <div class="mc-body">
+            <div class="top"><h3>Focale</h3><span class="st"><span class="led"></span>FLAGSHIP · EN DEV</span></div>
+            <p data-i18n="p_foc">Place de marché des pros de l'image (photo, vidéo, drone, montage, son) : réservation à prix fixe, paiement en séquestre libéré à la validation de la livraison, back-office de modération et de litiges. 10 microservices NestJS, Next.js 16.</p>
+            <div class="ft"><span>NESTJS · RABBITMQ · APISIX · NEXT 16</span><span class="go" data-i18n="open">ouvrir →</span></div>
+          </div>
+        </div>
         <div class="mc" style="--mcc:var(--accent)" data-case="logareth">
           <div class="mc-shot"><span class="badge">MSN-01</span><img src="portfolio/logareth.png" alt="Logareth" loading="lazy" /></div>
           <div class="mc-body">
@@ -635,6 +651,7 @@
       </div>
       <div class="lb-info">
         <p id="lbDesc">—</p>
+        <div id="lbStory"></div>
         <div class="h" data-i18n="highlights">Points clés</div>
         <ul id="lbHigh"></ul>
         <div class="h">Stack</div>
@@ -663,7 +680,8 @@
     p_log:'Multi-tenant eSport SaaS — structures, gamers, events. NestJS + APISIX microservices, Next.js 15.',
     p_vin:'Vinted sourcing via image recognition (CLIP), Playwright scraping, Telegram alerts.',
     p_ron:'Motorcycle app: GPS rides, offline maps, riding stats and maintenance log. Flutter.',
-    p_oct:'Learn piano on a MIDI keyboard: real-time feedback on accuracy, tempo, rhythm. Web MIDI.'};
+    p_oct:'Learn piano on a MIDI keyboard: real-time feedback on accuracy, tempo, rhythm. Web MIDI.',
+    p_foc:'Marketplace for image professionals (photo, video, drone, editing, sound): fixed-price booking, escrow payment released when the client approves the delivery, moderation and dispute back-office. 10 NestJS microservices, Next.js 16.'};
   var orig={}, lang='fr';
   document.querySelectorAll('[data-i18n]').forEach(function(el,i){el.dataset.k2=i;orig[i]=el.innerHTML;});
   function applyLang(){
@@ -752,7 +770,7 @@
     help:function(){pr('<span class="res">commandes: <span class="acc">whoami stack projects experience contact cv theme lang clear</span></span>');},
     whoami:function(){pr('<span class="res"><b>Mohamed Anes El Marzouki</b> — '+(lang==='en'?'Full-Stack Developer &amp; Lead. 4+ yrs. Paris.':'Full-Stack Developer &amp; Lead. 4+ ans. Paris.')+'</span>');},
     stack:function(){pr('<span class="res">TypeScript · React/Next · NestJS · Flutter · PostgreSQL · Docker · <span class="acc">+ '+(lang==='en'?'always learning':'toujours en veille')+'</span></span>');},
-    projects:function(){pr('<span class="res"><b>Logareth</b> · <b>VinBOT</b> · <b>Rōnin</b> · <b>Octave</b> — '+(lang==='en'?'click a mission card to open.':'clique une carte mission pour ouvrir.')+'</span>');},
+    projects:function(){pr('<span class="res"><b>Focale</b> · <b>Logareth</b> · <b>VinBOT</b> · <b>Rōnin</b> · <b>Octave</b> — '+(lang==='en'?'click a mission card to open.':'clique une carte mission pour ouvrir.')+'</span>');},
     experience:function(){pr('<span class="res">2025→ Freelance · 2025 Lead@Soft Process · 2023-25 Trainer · 2023-25 Eviden/Atos · 2022-23 Fixers</span>');},
     contact:function(){pr('<span class="res">mohamedelmparis@gmail.com · in/mohamed-el-marzouki</span>');},
     cv:function(){pr('<span class="res">→ <a class="acc" href="portfolio/CV-Mohamed-El-Marzouki.html" target="_blank" rel="noopener">CV ↗</a></span>');},
@@ -767,6 +785,18 @@
 
   /* ---- mission cards → in-page image lightbox ---- */
   var CASES={
+    focale:{t:'Focale',k:'Marketplace · paiement en séquestre',tech:'NestJS · RabbitMQ · APISIX · Next.js 16',c:'var(--c-coral)',
+      shots:['portfolio/focale.webp','portfolio/focale-2.webp','portfolio/focale-3.webp','portfolio/focale-4.webp','portfolio/focale-5.webp','portfolio/focale-6.webp','portfolio/focale-7.webp','portfolio/focale-8.webp'],
+      desc:"Place de marché française des pros de l'image : photographes, vidéastes, pilotes de drone, monteurs, ingénieurs du son. Le client réserve une prestation à prix fixe ou publie une annonce pour recevoir des devis. Il paie à la réservation, l'argent reste bloqué, et le pro est payé quand le client valide la livraison. L'application tourne de bout en bout en local avec un paiement simulé ; restent le branchement de Stripe et l'hébergement.",
+      story:[
+        ['Problème',"Payer d'avance un inconnu pour un mariage ou un film d'entreprise freine le client, et le pro veut être sûr d'être payé. Les annuaires laissent la transaction hors plateforme : aucune garantie, aucun recours en cas de désaccord."],
+        ['Solution',"Un parcours complet : recherche avec carte par département, fiche pro avec catalogue à prix fixe et portfolio, devis, réservation, messagerie, séquestre, livraison, avis vérifiés (un avis = une mission payée), litiges avec médiation, et un back-office pour l'équipe."],
+        ['Architecture',"Monorepo pnpm + Turborepo. Le front Next.js relaie /api vers une passerelle APISIX (forward-auth), devant 10 microservices NestJS ayant chacun sa base Postgres. Les services se parlent par événements RabbitMQ publiés via une outbox, avec consommateurs idempotents et file de lettres mortes. Redis pour le temps réel, MinIO pour les médias."],
+        ['Choix techniques',"Paiement derrière un adaptateur (simulé, puis Stripe Connect) et registre en partie double. Recherche plein texte dans Postgres plutôt qu'Elasticsearch. Modération d'images gratuite et auto-hébergée (nsfwjs, CLIP, tesseract). 32 décisions tracées en ADR."],
+        ["Ce que j'ai appris","Modéliser l'argent comme un automate d'états auditable, garder plusieurs services cohérents sans transaction distribuée, et traiter sécurité, RGPD et accessibilité dès le premier lot plutôt qu'en fin de projet."]
+      ],
+      high:['Séquestre : payé → bloqué → livré → libéré','10 microservices, une base Postgres chacun','Événements RabbitMQ + outbox idempotente','Back-office : rôles, modération, litiges, audit','380 fichiers de tests : unitaires, e2e, Playwright','Design system maison « Studio », clair et sombre'],
+      chips:['Next.js 16','React 19','Tailwind 4','NestJS 11','PostgreSQL 17','RabbitMQ','Redis','MinIO','APISIX','Playwright']},
     logareth:{t:'Logareth',k:'SaaS eSport · multi-tenant',tech:'NestJS · APISIX · PostgreSQL · Next.js 15',c:'var(--accent)',shots:['portfolio/logareth.png','portfolio/logareth-2.png','portfolio/logareth-3.png'],
       desc:"Plateforme SaaS réunissant structures, gamers, prestataires et spectateurs de l'eSport : équipes, événements, fil social et marketplace, sur une stack microservices isolée par structure.",
       high:['Isolation multi-tenant par structure_id','Rôles RBAC auto-générés par structure','Gateway APISIX en forward-auth','Fil social + marketplace de prestations'],
@@ -797,6 +827,7 @@
     lb.style.setProperty('--lc',cc.c);
     lbT.textContent=cc.t;lbK.textContent=cc.k;lbTech.textContent=cc.tech;
     document.getElementById('lbDesc').textContent=cc.desc||'';
+    var st=document.getElementById('lbStory');st.innerHTML='';(cc.story||[]).forEach(function(s){var h=document.createElement('div');h.className='h';h.textContent=s[0];var p=document.createElement('p');p.textContent=s[1];st.appendChild(h);st.appendChild(p);});
     var ul=document.getElementById('lbHigh');ul.innerHTML='';(cc.high||[]).forEach(function(h){var li=document.createElement('li');li.textContent=h;ul.appendChild(li);});
     var ch=document.getElementById('lbChips');ch.innerHTML='';(cc.chips||[]).forEach(function(c){var s=document.createElement('span');s.textContent=c;ch.appendChild(s);});
     lbThumbs.innerHTML='';
@@ -817,7 +848,7 @@
   var boot=document.getElementById('boot'),bb=document.getElementById('bootBar'),bn=document.getElementById('bootNum');
   var checksEl=document.getElementById('bootChecks'),bstat=document.getElementById('bstat'),bonline=document.getElementById('bonline');
   var STAT=['Initialisation…','Lecture identité…','Calibration télémétrie…','Déploiement missions…','Liaison GPS…','Ouverture canal comms…'];
-  var CK=[['IDENTITÉ','identity'],['TÉLÉMÉTRIE','telemetry'],['MISSIONS','missions[4]'],['LIAISON GPS','gps-link'],['CANAL COMMS','comms']];
+  var CK=[['IDENTITÉ','identity'],['TÉLÉMÉTRIE','telemetry'],['MISSIONS','missions[5]'],['LIAISON GPS','gps-link'],['CANAL COMMS','comms']];
   CK.forEach(function(c){var d=document.createElement('div');d.className='ck';d.innerHTML='<span class="led"></span>'+c[0]+' <span style="color:var(--faint);margin-left:6px">'+c[1]+'</span><span class="st">OK ✓</span>';checksEl.appendChild(d);});
   var cks=checksEl.children;
   function finishBoot(){if(boot.classList.contains('done'))return;boot.classList.add('done');document.body.classList.add('live');applyLang();applyTheme(th);animate();buildExtras();CMD.help();setTimeout(function(){if(boot.parentNode)boot.remove();},650);}
