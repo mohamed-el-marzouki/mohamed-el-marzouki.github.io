@@ -1,876 +1,166 @@
-<!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<!doctype html>
+<html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.A. El Marzouki — Mission Control</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%23070b0e'/%3E%3Ccircle%20cx='50'%20cy='50'%20r='31'%20fill='none'%20stroke='%2300e5a0'%20stroke-width='4'%20opacity='0.45'/%3E%3Cg%20stroke='%2300e5a0'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cpath%20d='M50%2010V21'/%3E%3Cpath%20d='M50%2079V90'/%3E%3Cpath%20d='M10%2050H21'/%3E%3Cpath%20d='M79%2050H90'/%3E%3C/g%3E%3Ctext%20x='50'%20y='66'%20font-family='monospace'%20font-size='44'%20font-weight='700'%20fill='%2300e5a0'%20text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
-<style>
-  :root{
-    --bg:#080b0e; --panel:#0d1217; --panel-2:#10161c; --ink:#e8eef0; --dim:#8a98a0; --faint:#566169;
-    --line:rgba(232,238,240,.10); --line-2:rgba(232,238,240,.06);
-    --grid:rgba(0,229,160,.045);
-    --accent:#00e5a0; --c-cyan:#3bc9ff; --c-amber:#ffb13b; --c-coral:#ff6b5e; --c-violet:#b08bff; --c-lime:#c8f23a;
-    --ok:#00e5a0; --warn:#ffb13b;
-    --mono:'JetBrains Mono',ui-monospace,monospace;
-    --sans:'Space Grotesk',system-ui,sans-serif;
-    --radius:14px;
-  }
-  [data-theme="light"]{
-    --bg:#eceae3; --panel:#f6f4ee; --panel-2:#fbfaf6; --ink:#15110c; --dim:#5f5a50; --faint:#9a9488;
-    --line:rgba(21,17,12,.14); --line-2:rgba(21,17,12,.07);
-    --grid:rgba(0,150,110,.05);
-    --accent:#0c8f63; --c-cyan:#1577b8; --c-amber:#b87514; --c-coral:#d4493c; --c-violet:#7a52d0; --c-lime:#5f8a12;
-    --ok:#0c8f63; --warn:#b87514;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--bg); color:var(--ink); font-family:var(--sans);
-    -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden;
-    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-    background-size:40px 40px;
-  }
-  .mono{font-family:var(--mono);}
-  .up{text-transform:uppercase;letter-spacing:.16em;}
-  a{color:inherit;text-decoration:none;}
-
-  /* ===== top telemetry bar ===== */
-  .bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;
-    padding:13px 22px;border-bottom:1px solid var(--line);
-    background:color-mix(in oklch,var(--bg) 82%,transparent);backdrop-filter:blur(12px);}
-  .bar .id{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.04em;}
-  .bar .id .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite;}
-  @keyframes pulse{50%{opacity:.4;}}
-  .bar .sys{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.1em;}
-  .bar .sys b{color:var(--accent);}
-  .bar .right{margin-left:auto;display:flex;align-items:center;gap:10px;}
-  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:7px 11px;}
-  .chip b{color:var(--ink);}
-  .tgl{cursor:pointer;background:none;}
-  .tgl:hover,.kbtn:hover{border-color:var(--accent);color:var(--accent);}
-  .kbtn{cursor:pointer;background:none;display:flex;align-items:center;gap:6px;}
-
-  /* ===== bento grid ===== */
-  .wrap{max-width:1400px;margin:0 auto;padding:46px 30px 56px;}
-  .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:26px;}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:36px;position:relative;overflow:hidden;}
-  .panel.lift{transition:transform .3s cubic-bezier(.19,1,.22,1),border-color .3s,box-shadow .3s;}
-  .panel.lift:hover{transform:translateY(-3px);border-color:color-mix(in oklch,var(--pc,var(--accent)) 50%,var(--line));box-shadow:0 24px 50px -30px #000,0 0 40px -26px var(--pc,var(--accent));}
-  .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
-  .ph .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:9px;}
-  .ph .t::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--pc,var(--accent));box-shadow:0 0 8px var(--pc,var(--accent));}
-  .ph .x{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.1em;}
-
-  /* spans */
-  .c12{grid-column:span 12;} .c8{grid-column:span 8;} .c7{grid-column:span 7;}
-  .c6{grid-column:span 6;} .c5{grid-column:span 5;} .c4{grid-column:span 4;} .c3{grid-column:span 3;}
-  @media(max-width:900px){ .c8,.c7,.c6,.c5,.c4,.c3{grid-column:span 12;} }
-
-  /* ===== identity panel ===== */
-  .idp{--pc:var(--accent);min-height:340px;display:flex;flex-direction:column;}
-  .idp .role{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);}
-  .idp h1{font-size:clamp(40px,6vw,82px);font-weight:600;letter-spacing:-.03em;line-height:.92;margin:14px 0 0;}
-  .idp h1 em{font-style:normal;color:var(--accent);}
-  .idp .sub{color:var(--dim);font-size:15px;line-height:1.5;max-width:52ch;margin-top:16px;}
-  .idp .sub b{color:var(--ink);font-weight:500;}
-  .idp .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;padding-top:20px;}
-  .tg{font-family:var(--mono);font-size:11px;letter-spacing:.06em;border:1px solid var(--line);border-radius:100px;padding:7px 13px;color:var(--dim);}
-  .tg .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-right:7px;vertical-align:middle;}
-  .idp .glow{position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklch,var(--accent) 22%,transparent),transparent 65%);pointer-events:none;}
-  .idp .hero{display:flex;align-items:flex-start;justify-content:space-between;gap:26px;}
-  .idp .face{flex:none;width:132px;height:132px;border-radius:50%;border:2px solid var(--accent);padding:5px;background:color-mix(in oklch,var(--panel-2) 80%,transparent);box-shadow:0 0 46px -16px var(--accent);}
-  .idp .face img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;}
-  @media(max-width:1250px){ .idp h1{font-size:clamp(38px,5vw,60px);} }
-  @media(max-width:600px){ .idp .hero{flex-direction:column-reverse;gap:16px;} .idp .face{width:96px;height:96px;} }
-
-  /* metrics gauges */
-  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .gauge .v{font-size:38px;font-weight:600;letter-spacing:-.02em;line-height:1;}
-  .gauge .v .s{color:var(--pc,var(--accent));}
-  .gauge .l{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:7px;}
-  .gauge .track{height:3px;background:var(--line);border-radius:2px;margin-top:11px;overflow:hidden;}
-  .gauge .track i{display:block;height:100%;width:0;background:var(--pc,var(--accent));transition:width 1.1s cubic-bezier(.19,1,.22,1);}
-
-  /* stack telemetry bars */
-  .tel{display:flex;flex-direction:column;gap:13px;}
-  .tel .row .l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;margin-bottom:6px;color:var(--dim);}
-  .tel .row .l b{color:var(--ink);font-weight:500;}
-  .tel .row .l .pct{color:var(--pc,var(--accent));}
-  .tel .bar2{height:6px;border-radius:3px;background:var(--line);overflow:hidden;}
-  .tel .bar2 i{display:block;height:100%;width:0;border-radius:3px;background:var(--pc,var(--accent));transition:width 1s cubic-bezier(.19,1,.22,1);}
-  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
-  .tags span{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:5px 9px;}
-  /* full stack modules */
-  .mods{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;}
-  @media(max-width:560px){ .mods{grid-template-columns:1fr;} }
-  .mod .ml{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pc,var(--accent));margin-bottom:9px;}
-  .mod .mi{display:flex;flex-wrap:wrap;gap:6px;}
-  .mod .mi span{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:var(--panel-2);transition:.2s;}
-  .mod .mi span img{width:14px;height:14px;object-fit:contain;opacity:.9;}
-  [data-theme="light"] .mod .mi span img{filter:invert(1) brightness(.35);}
-  .mod .mi span:hover{border-color:var(--pc,var(--accent));color:var(--pc,var(--accent));transform:translateY(-2px);}
-
-  /* mission cards (projects) */
-  .missions{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:18px;}
-  @media(max-width:980px){ .missions{grid-template-columns:1fr 1fr;} }
-  @media(max-width:560px){ .missions{grid-template-columns:1fr;} }
-  .mc{border:1px solid var(--line);border-radius:14px;padding:0;cursor:pointer;background:var(--panel-2);overflow:hidden;
-    transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;}
-  .mc-shot{aspect-ratio:16/10;overflow:hidden;background:var(--panel);border-bottom:1px solid var(--line);position:relative;}
-  .mc-shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.19,1,.22,1);}
-  .mc:hover .mc-shot img{transform:scale(1.05);}
-  .mc-body{padding:16px 18px 18px;}
-  .mc-shot .badge{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--mcc);background:color-mix(in oklch,var(--bg) 72%,transparent);border:1px solid var(--mcc);border-radius:100px;padding:4px 9px;backdrop-filter:blur(4px);}
-  .mc:hover{transform:translateY(-3px);border-color:color-mix(in oklch,var(--mcc) 55%,var(--line));box-shadow:0 0 34px -20px var(--mcc);}
-  .mc .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .mc .code{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mcc);}
-  .mc .st{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--dim);display:flex;align-items:center;gap:6px;}
-  .mc .st .led{width:7px;height:7px;border-radius:50%;background:var(--mcc);box-shadow:0 0 7px var(--mcc);}
-  .mc h3{font-size:19px;font-weight:600;letter-spacing:-.01em;}
-  .mc p{color:var(--dim);font-size:12.5px;line-height:1.45;margin-top:7px;min-height:54px;}
-  .mc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;}
-  .mc .ft .go{color:var(--mcc);}
-  /* featured mission: full-width, shot + body side by side */
-  .mc.feat{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;}
-  .mc.feat .mc-shot{aspect-ratio:16/9;border-bottom:0;border-right:1px solid var(--line);}
-  .mc.feat .mc-body{display:flex;flex-direction:column;justify-content:center;padding:26px 28px;}
-  .mc.feat h3{font-size:26px;}
-  .mc.feat p{font-size:13.5px;line-height:1.55;min-height:0;}
-  @media(max-width:760px){ .mc.feat{grid-template-columns:1fr;} .mc.feat .mc-shot{border-right:0;border-bottom:1px solid var(--line);} .mc.feat .mc-body{padding:16px 18px 18px;} .mc.feat h3{font-size:19px;} }
-
-  /* log / experience */
-  .log{font-family:var(--mono);font-size:12px;line-height:1.85;max-height:300px;overflow:auto;}
-  .log .ln{display:flex;gap:12px;padding:3px 0;border-bottom:1px solid var(--line-2);}
-  .log .ts{color:var(--faint);white-space:nowrap;}
-  .log .ev{color:var(--ink);}
-  .log .ev b{color:var(--accent);font-weight:500;}
-  .log .tag{color:var(--c-amber);}
-
-  /* terminal panel — real terminal window */
-  .term{font-family:var(--mono);font-size:12.5px;line-height:1.7;height:340px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.10);border-radius:10px;overflow:hidden;background:#070b0e;box-shadow:inset 0 0 60px -30px #000;}
-  .term-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0c1318;border-bottom:1px solid rgba(255,255,255,.07);flex:none;}
-  .term-bar .dots{display:flex;gap:7px;}
-  .term-bar .dots i{width:11px;height:11px;border-radius:50%;}
-  .term-bar .dots i:nth-child(1){background:#ff5f57;} .term-bar .dots i:nth-child(2){background:#febc2e;} .term-bar .dots i:nth-child(3){background:#28c840;}
-  .term-bar .ttl{flex:1;text-align:center;font-size:11px;color:#5f6e78;letter-spacing:.03em;}
-  .term-screen2{flex:1;display:flex;flex-direction:column;padding:14px 16px;overflow:hidden;position:relative;color:#b9cbc2;}
-  .term-screen2::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px);opacity:.28;}
-  .term-out{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;position:relative;z-index:1;}
-  .term-out .echo{color:#dfeee6;}
-  .term-out .res{color:#8fa39a;}
-  .term-out .res b{color:#eaf4ee;font-weight:500;}
-  .term-out .acc{color:#4ee39a;}
-  .term-out .er{color:#ff6b5e;}
-  .tpr{white-space:nowrap;}
-  .tpr .u{color:#4ee39a;} .tpr .at{color:#5f6e78;} .tpr .h{color:#3bc9ff;} .tpr .pa{color:#b08bff;} .tpr .d{color:#5f6e78;}
-  .term-in{display:flex;align-items:center;gap:8px;padding-top:6px;position:relative;z-index:1;}
-  .term-in input{flex:1;background:none;border:0;outline:none;color:#eaf4ee;font:inherit;caret-color:transparent;}
-  .caret{display:inline-block;width:8px;height:15px;background:#4ee39a;box-shadow:0 0 8px #4ee39a;animation:bl 1.05s steps(1) infinite;margin-left:-4px;vertical-align:-2px;}
-  @keyframes bl{50%{opacity:0;}}
-  @media (prefers-reduced-motion: reduce){ .caret{animation:none;} }
-
-  /* comms */
-  .comms{display:flex;flex-direction:column;gap:10px;}
-  .comms a{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:13px 15px;transition:.2s;font-size:13.5px;}
-  .comms a:hover{border-color:var(--accent);color:var(--accent);transform:translateX(3px);}
-  .comms a .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);}
-  .comms a:hover .k{color:var(--accent);}
-
-  /* sparkline waveform */
-  .wave{display:flex;align-items:flex-end;gap:3px;height:46px;margin-top:6px;}
-  .wave i{flex:1;background:var(--pc,var(--accent));border-radius:2px 2px 0 0;opacity:.8;animation:wv 1.4s ease-in-out infinite;}
-  @keyframes wv{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1);}}
-
-  /* footer strip */
-  .foot{border-top:1px solid var(--line);margin-top:20px;padding:16px 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em;}
-  .foot b{color:var(--dim);}
-
-  /* custom cursor — mission control reticle */
-  @media (hover:hover) and (pointer:fine){
-    body{cursor:none;}
-    a,button,input,.mc,.tle,.lb-thumbs button,.comms a,.svc .s,[data-lb-close],.lb-nav{cursor:none;}
-  }
-  .cur-dot,.cur-ring{position:fixed;top:0;left:0;z-index:300;pointer-events:none;will-change:transform;}
-  .cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
-  .cur-ring{width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid color-mix(in oklch,var(--accent) 60%,transparent);border-radius:50%;transition:width .18s,height .18s,margin .18s,border-color .18s,background .18s;}
-  .cur-ring.lg{width:52px;height:52px;margin:-26px 0 0 -26px;background:color-mix(in oklch,var(--accent) 9%,transparent);border-color:var(--accent);}
-  .cur-ring.dn{width:20px;height:20px;margin:-10px 0 0 -10px;}
-  @media (hover:none),(pointer:coarse){ .cur-dot,.cur-ring{display:none!important;} }
-
-  /* boot overlay — cinematic */
-  .boot{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font-family:var(--mono);transition:opacity .6s ease, transform .6s ease;overflow:hidden;}
-  .boot.done{opacity:0;transform:scale(1.04);pointer-events:none;}
-  .boot::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(circle at 50% 45%,#000,transparent 72%);opacity:.6;}
-  .boot .radar{position:absolute;top:50%;left:50%;width:140vmax;height:140vmax;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg, color-mix(in oklch,var(--accent) 14%,transparent), transparent 28%);animation:bspin 3.6s linear infinite;pointer-events:none;}
-  .boot .ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:50%;}
-  .boot .ring.r1{width:230px;height:230px;animation:bpulse 2.6s ease-out infinite;}
-  .boot .ring.r2{width:230px;height:230px;animation:bpulse 2.6s ease-out infinite 1.3s;}
-  @keyframes bspin{to{transform:translate(-50%,-50%) rotate(360deg);}}
-  @keyframes bpulse{0%{width:170px;height:170px;opacity:.7;}100%{width:520px;height:520px;opacity:0;}}
-  .boot .mono-mark{position:relative;width:118px;height:118px;display:grid;place-items:center;border:1px solid color-mix(in oklch,var(--accent) 40%,var(--line));border-radius:24px;background:color-mix(in oklch,var(--panel) 70%,transparent);box-shadow:0 0 60px -20px var(--accent);animation:markin .8s cubic-bezier(.19,1,.22,1) both;}
-  @keyframes markin{from{opacity:0;transform:scale(.55) rotate(-14deg);}to{opacity:1;transform:none;}}
-  .boot .bmark{position:relative;width:150px;height:150px;display:grid;place-items:center;}
-  .boot .bmark svg{width:124px;height:124px;overflow:visible;}
-  .boot .bmark path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300;filter:drop-shadow(0 0 10px color-mix(in oklch,var(--accent) 70%,transparent));animation:bdraw 1.5s cubic-bezier(.65,0,.35,1) forwards .25s;}
-  @keyframes bdraw{to{stroke-dashoffset:0;}}
-  .boot .bscan{position:absolute;left:6%;right:6%;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);opacity:.75;animation:bsweep 1.9s ease-in-out infinite;}
-  @keyframes bsweep{0%,100%{top:16%;}50%{top:84%;}}
-  @media (prefers-reduced-motion: reduce){ .boot .bmark path{animation:none;stroke-dashoffset:0;} .boot .bscan{display:none;} .boot .bmark{animation:none;} }
-  .boot .bc{position:absolute;width:34px;height:34px;border:2px solid color-mix(in oklch,var(--accent) 45%,transparent);z-index:2;opacity:0;animation:bcin .6s ease forwards .2s;}
-  .boot .bc.tl{top:26px;left:26px;border-right:0;border-bottom:0;}
-  .boot .bc.tr{top:26px;right:26px;border-left:0;border-bottom:0;}
-  .boot .bc.bl{bottom:26px;left:26px;border-right:0;border-top:0;}
-  .boot .bc.br{bottom:26px;right:26px;border-left:0;border-top:0;}
-  @keyframes bcin{to{opacity:1;}}
-  .boot .bstat{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);min-height:14px;}
-  .boot .bonline{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--sans);font-weight:700;font-size:clamp(32px,6vw,72px);letter-spacing:.06em;color:var(--accent);text-shadow:0 0 36px color-mix(in oklch,var(--accent) 70%,transparent);opacity:0;}
-  .boot.online .bonline{animation:onflash .7s ease forwards;}
-  .boot.online .bmark,.boot.online .pct,.boot.online .logo,.boot.online .bstat,.boot.online .checks,.boot.online .pbar{opacity:0;transition:opacity .25s;}
-  @keyframes onflash{0%{opacity:0;transform:scale(.92);}22%{opacity:1;}70%{opacity:1;transform:scale(1);}100%{opacity:1;}}
-  .boot .mono-mark span{font-family:var(--sans);font-weight:700;font-size:60px;color:var(--accent);text-shadow:0 0 24px color-mix(in oklch,var(--accent) 60%,transparent);}
-  .boot .mono-mark .scan{position:absolute;left:0;right:0;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:bscan 1.8s ease-in-out infinite;}
-  @keyframes bscan{0%,100%{top:6%;}50%{top:92%;}}
-  .boot .pct{font-family:var(--sans);font-weight:700;font-size:64px;letter-spacing:-.03em;color:var(--ink);line-height:1;}
-  .boot .pct .u{color:var(--accent);font-size:.5em;}
-  .boot .logo{font-size:11px;letter-spacing:.34em;color:var(--dim);}
-  .boot .checks{display:flex;flex-direction:column;gap:7px;width:min(360px,82vw);font-size:11px;}
-  .boot .ck{display:flex;align-items:center;gap:10px;color:var(--faint);opacity:.35;transition:opacity .3s,color .3s;}
-  .boot .ck.on{opacity:1;color:var(--dim);}
-  .boot .ck .led{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;transition:.3s;}
-  .boot .ck.on .led{background:var(--accent);box-shadow:0 0 8px var(--accent);}
-  .boot .ck .st{margin-left:auto;color:var(--accent);opacity:0;}
-  .boot .ck.on .st{opacity:1;}
-  .boot .pbar{width:min(360px,82vw);height:2px;background:var(--line);overflow:hidden;}
-  .boot .pbar i{display:block;height:100%;width:0;background:var(--accent);box-shadow:0 0 12px var(--accent);transition:width .2s;}
-
-  /* panel cascade entrance */
-  .bento>section,.bento>.sep{opacity:0;transform:translateY(20px);}
-  body.live .bento>section,body.live .bento>.sep{animation:rise .7s cubic-bezier(.19,1,.22,1) forwards;}
-  body.live .bento>*:nth-child(1){animation-delay:.02s;} body.live .bento>*:nth-child(2){animation-delay:.07s;}
-  body.live .bento>*:nth-child(3){animation-delay:.12s;} body.live .bento>*:nth-child(4){animation-delay:.17s;}
-  body.live .bento>*:nth-child(5){animation-delay:.22s;} body.live .bento>*:nth-child(6){animation-delay:.27s;}
-  body.live .bento>*:nth-child(7){animation-delay:.32s;} body.live .bento>*:nth-child(8){animation-delay:.37s;}
-  body.live .bento>*:nth-child(9){animation-delay:.42s;} body.live .bento>*:nth-child(n+10){animation-delay:.47s;}
-  @keyframes rise{to{opacity:1;transform:none;}}
-
-  @media (prefers-reduced-motion: reduce){ .wave i,.bar .id .dot,.boot .radar,.boot .ring,.boot .mono-mark .scan{animation:none;} .bento>section,.bento>.sep{opacity:1;transform:none;} }
-
-  /* section separators (rhythm + length) */
-  .sep{grid-column:span 12;display:flex;align-items:center;gap:18px;margin:26px 2px 4px;}
-  .sep .n{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);}
-  .sep .tx{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);}
-  .sep .ln{flex:1;height:1px;background:var(--line);}
-  .sep:first-of-type{margin-top:6px;}
-
-  /* ===== project lightbox ===== */
-  .lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:34px;opacity:0;pointer-events:none;transition:opacity .25s;}
-  .lb.open{opacity:1;pointer-events:auto;}
-  .lb-bd{position:absolute;inset:0;background:color-mix(in oklch,var(--bg) 78%,transparent);backdrop-filter:blur(10px);}
-  .lb-panel{position:relative;width:min(1060px,94vw);max-height:88vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid color-mix(in oklch,var(--lc,var(--accent)) 40%,var(--line));border-radius:18px;overflow:hidden;box-shadow:0 50px 120px -40px #000;transform:scale(.98);transition:transform .25s cubic-bezier(.19,1,.22,1);}
-  .lb.open .lb-panel{transform:none;}
-  .lb-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);}
-  .lb-head .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lc,var(--accent));}
-  .lb-head h3{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:6px;}
-  .lb-head .tech{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-align:right;max-width:50%;}
-  .lb-close{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-family:var(--mono);font-size:11px;padding:8px 12px;}
-  .lb-close:hover{border-color:var(--lc,var(--accent));color:var(--lc,var(--accent));}
-  .lb-stage{flex:1;min-height:0;aspect-ratio:16/9;background:#000 center/cover no-repeat;}
-  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:color-mix(in oklch,var(--bg) 60%,transparent);color:var(--ink);cursor:pointer;font-size:18px;display:grid;place-items:center;backdrop-filter:blur(6px);}
-  .lb-nav:hover{border-color:var(--lc,var(--accent));color:var(--lc,var(--accent));}
-  .lb-nav.prev{left:14px;} .lb-nav.next{right:14px;}
-  .lb-thumbs{display:flex;gap:10px;padding:14px 24px;border-top:1px solid var(--line);overflow-x:auto;}
-  .lb-thumbs button{flex:none;width:90px;height:56px;border-radius:8px;border:1px solid var(--line);background:#000 center/cover no-repeat;cursor:pointer;opacity:.5;transition:.2s;}
-  .lb-thumbs button.on{opacity:1;border-color:var(--lc,var(--accent));box-shadow:0 0 0 1px var(--lc,var(--accent));}
-
-  /* enriched lightbox info column */
-  .lb-main{display:grid;grid-template-columns:1.7fr 1fr;min-height:0;}
-  @media(max-width:760px){ .lb-main{grid-template-columns:1fr;} }
-  .lb-info{padding:22px 24px;border-left:1px solid var(--line);overflow:auto;}
-  .lb-info p{color:var(--dim);font-size:13.5px;line-height:1.6;margin-bottom:16px;}
-  .lb-info .h{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
-  .lb-info ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:18px;}
-  .lb-info li{display:flex;gap:10px;color:var(--ink);font-size:12.5px;line-height:1.4;}
-  .lb-info li::before{content:"";width:6px;height:6px;background:var(--lc,var(--accent));flex:none;margin-top:6px;border-radius:1px;}
-  .lb-info .chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .lb-info .chips span{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:5px 9px;}
-  @media(min-width:761px){ .lb-info{contain:size;} } /* the shot sets the row height, long case studies scroll */
-  @media(max-width:760px){ .lb-info{border-left:0;border-top:1px solid var(--line);} }
-
-  /* contribution heatmap */
-  .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
-  @media(max-width:900px){ .tl{grid-template-columns:1fr 1fr;} }
-  @media(max-width:560px){ .tl{grid-template-columns:1fr;} }
-  .tle{border:1px solid var(--line);border-radius:13px;padding:18px;background:var(--panel-2);position:relative;transition:transform .25s,border-color .25s,box-shadow .25s;border-left:2px solid var(--c-cyan);}
-  .tle:hover{transform:translateY(-3px);border-color:color-mix(in oklch,var(--c-cyan) 50%,var(--line));box-shadow:0 0 34px -22px var(--c-cyan);}
-  .tle.edu{border-left-color:var(--c-violet);}
-  .tle .yr{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--c-cyan);margin-bottom:10px;}
-  .tle.edu .yr{color:var(--c-violet);}
-  .tle h4{font-size:17px;font-weight:600;letter-spacing:-.01em;}
-  .tle .org{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:5px;}
-  .tle p{font-size:12.5px;color:var(--dim);line-height:1.45;margin-top:10px;}
-  .tle .tt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
-  .tle .tt span{font-family:var(--mono);font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:4px 8px;}
-  .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;}
-  .heat i{aspect-ratio:1;border-radius:3px;background:var(--line);transition:transform .15s;}
-  .heat i:hover{transform:scale(1.35);}
-  .heat i.l1{background:color-mix(in oklch,var(--accent) 28%,var(--line));}
-  .heat i.l2{background:color-mix(in oklch,var(--accent) 52%,transparent);}
-  .heat i.l3{background:color-mix(in oklch,var(--accent) 76%,transparent);}
-  .heat i.l4{background:var(--accent);}
-  .heat-legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:14px;font-family:var(--mono);font-size:9.5px;color:var(--faint);}
-  .heat-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;}
-
-  /* rōnin live gps */
-  .gps{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in oklch,var(--c-amber) 8%,var(--panel-2)),var(--panel-2));border:1px solid var(--line);height:188px;}
-  .gps svg{position:absolute;inset:0;width:100%;height:100%;}
-  .gps .roads line{stroke:var(--line);stroke-width:1;}
-  .gps .route{fill:none;stroke:var(--c-amber);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--c-amber));}
-  .gps .hud{position:absolute;left:13px;bottom:11px;font-family:var(--mono);}
-  .gps .hud .sp{font-size:30px;font-weight:700;color:var(--ink);line-height:1;}
-  .gps .hud .sp small{font-size:11px;color:var(--dim);font-weight:400;}
-  .gps .hud .lb2{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--c-amber);margin-top:4px;}
-  .gps .tagtop{position:absolute;top:11px;left:13px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--c-amber);border:1px solid color-mix(in oklch,var(--c-amber) 40%,var(--line));border-radius:100px;padding:4px 9px;background:color-mix(in oklch,var(--bg) 50%,transparent);}
-  .gps .dist{position:absolute;top:11px;right:13px;font-family:var(--mono);font-size:11px;color:var(--dim);}
-  @media (prefers-reduced-motion: reduce){ .lb,.lb-panel{transition:none;} }
-
-  /* services */
-  .svc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
-  @media(max-width:760px){ .svc{grid-template-columns:1fr;} }
-  .svc .s{border:1px solid var(--line);border-radius:13px;padding:22px;background:var(--panel-2);border-top:2px solid var(--sc);transition:transform .25s,box-shadow .25s,border-color .25s;}
-  .svc .s:hover{transform:translateY(-3px);box-shadow:0 0 34px -22px var(--sc);}
-  .svc .s .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:19px;border:1px solid var(--sc);color:var(--sc);margin-bottom:14px;}
-  .svc .s h4{font-size:17px;font-weight:600;letter-spacing:-.01em;}
-  .svc .s p{font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:8px;}
-  .svc .s ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:6px;}
-  .svc .s li{font-family:var(--mono);font-size:10.5px;color:var(--faint);display:flex;gap:8px;}
-  .svc .s li::before{content:"▹";color:var(--sc);}
-
-  /* testimonials */
-  .quotes{display:flex;flex-direction:column;gap:14px;}
-  .q{border:1px solid var(--line);border-radius:13px;padding:18px 20px;background:var(--panel-2);border-left:2px solid var(--c-violet);}
-  .q p{font-size:13.5px;line-height:1.55;color:var(--ink);}
-  .q .by{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--dim);margin-top:11px;}
-  .q .by b{color:var(--c-violet);font-weight:500;}
-
-  /* ===== mobile pass ===== */
-  @media(max-width:600px){
-    .wrap{padding:26px 16px 40px;}
-    .panel{padding:22px;}
-    .bento{gap:16px;}
-    .bar{flex-wrap:wrap;gap:10px 14px;padding:11px 16px;}
-    .bar .sys{display:none;}
-    .idp{min-height:0;}
-    .idp h1{font-size:clamp(38px,12vw,60px);}
-    .heat{overflow-x:auto;}
-    .sep{margin:16px 2px 2px;}
-    .lb{padding:14px;}
-    .lb-head{flex-wrap:wrap;}
-    .lb-head .tech{display:none;}
-  }
-</style>
+<meta charset="utf-8">
+<title>Mohamed Anes El Marzouki, développeur full-stack</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Développeur full-stack et lead à Paris. Applications web et mobiles, de l'architecture au déploiement : Next.js, NestJS, Flutter, PostgreSQL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10z' fill='%230c8f63'/%3E%3Cpath d='M16 3 29 10 16 17 3 10z' fill='%23fff'/%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10zM3 10l13 7 13-7M16 17v12' fill='none' stroke='%2317191c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/polices/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/frise.css">
+<link rel="stylesheet" href="css/palets.css">
+<script>try{const t=localStorage.getItem('maem_theme');if(t)document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
 </head>
 <body>
-<div class="cur-dot" id="curDot"></div><div class="cur-ring" id="curRing"></div>
+<a class="evite" href="#projets" data-i="evite">Aller aux projets</a>
 
-<!-- boot -->
-<div class="boot" id="boot">
-  <div class="radar"></div><div class="ring r1"></div><div class="ring r2"></div>
-  <span class="bc tl"></span><span class="bc tr"></span><span class="bc bl"></span><span class="bc br"></span>
-  <div class="bmark">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 84 L16 24 L50 60 L84 24 L84 84"/></svg>
-    <div class="bscan"></div>
-  </div>
-  <div class="pct"><span id="bootNum">0</span><span class="u">%</span></div>
-  <div class="logo">M.A. EL MARZOUKI · MISSION CONTROL OS</div>
-  <div class="bstat" id="bstat">Initialisation…</div>
-  <div class="checks" id="bootChecks"></div>
-  <div class="pbar"><i id="bootBar"></i></div>
-  <div class="bonline" id="bonline">SYSTEM ONLINE</div>
-</div>
-
-<!-- telemetry bar -->
-<header class="bar">
-  <div class="id"><span class="dot"></span>M.A. EL MARZOUKI</div>
-  <div class="sys">SYS: <b>NOMINAL</b> · LAT 48.85 · LON 2.35 · PARIS</div>
-  <div class="right">
-    <span class="chip" id="clock">--:--:--</span>
-    <button class="chip kbtn" id="cmdkBtn" title="Recherche">⌘ <b>K</b></button>
-    <button class="chip tgl" id="langBtn" aria-label="Langue"><b id="langL">FR</b></button>
-    <button class="chip tgl" id="themeBtn" aria-label="Thème">☾ <b id="themeL">DARK</b></button>
+<header>
+  <a class="nom" href="#accueil">M.&nbsp;A. El Marzouki</a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#focale" data-i="nProjets">Projets</a>
+    <a href="#parcours" data-i="nParcours">Parcours</a>
+    <a href="#competences" data-i="nComp">Compétences</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="outils">
+    <button id="langue" type="button" aria-label="Switch to English" lang="en">EN</button>
+    <button id="theme" type="button" aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="bento">
+<div id="scene" aria-hidden="true"><canvas id="toile"></canvas><div id="etiquettes"></div></div>
 
-    <div class="sep"><span class="n">01</span><span class="tx">Identité</span><span class="ln"></span></div>
+<aside id="reperes" aria-label="Vue de la maquette">
+  <button id="pause" type="button"><i></i><span></span></button>
+  <svg id="situation" viewBox="0 0 96 64" aria-hidden="true"></svg>
+  <fieldset id="vue">
+    <legend class="vh" data-i="vueTitre">Affichage de la maquette</legend>
+    <label><input type="radio" name="vue" value="plan"><span data-i="vPlan">Plan 2D</span></label>
+    <label><input type="radio" name="vue" value="maquette" checked><span data-i="vMaq">Maquette 3D</span></label>
+  </fieldset>
+</aside>
 
-    <!-- identity -->
-    <section class="panel idp c8 lift">
-      <div class="glow"></div>
-      <div class="ph"><span class="t">Identité</span><span class="x">UID · MAEM-2026</span></div>
-      <div class="hero">
-        <div>
-          <div class="role" data-i18n="role">Full-Stack Developer · Lead</div>
-          <h1>Mohamed&nbsp;Anes<br><em>El Marzouki</em></h1>
-        </div>
-        <div class="face"><img src="portfolio/portrait.jpg" alt="Portrait de Mohamed Anes El Marzouki" /></div>
-      </div>
-      <p class="sub" data-i18n="bio">Je conçois et livre des applications <b>web &amp; mobiles</b>, de l'architecture au déploiement — cap sur la <b>performance</b>, la <b>sécurité</b> et la qualité du code.</p>
-      <div class="meta">
-        <span class="tg"><span class="led"></span><span data-i18n="avail">Disponible · CDI / Freelance</span></span>
-        <span class="tg">Paris, FR</span>
-        <span class="tg">4+ <span data-i18n="yrs">ans</span></span>
-        <span class="tg">FR · AR · EN</span>
-        <span class="tg">Master · Architecte SI</span>
-      </div>
-    </section>
-
-    <!-- metrics -->
-    <section class="panel c4 lift" style="--pc:var(--c-cyan)">
-      <div class="ph"><span class="t" style="--pc:var(--c-cyan)">Métriques</span><span class="x">LIVE</span></div>
-      <div class="metrics">
-        <div class="gauge" style="--pc:var(--c-cyan)"><div class="v" data-to="4">0<span class="s">+</span></div><div class="l" data-i18n="m_years">Années</div><div class="track"><i data-w="80"></i></div></div>
-        <div class="gauge" style="--pc:var(--c-amber)"><div class="v" data-to="12">0<span class="s">+</span></div><div class="l" data-i18n="m_proj">Projets</div><div class="track"><i data-w="92"></i></div></div>
-        <div class="gauge" style="--pc:var(--c-violet)"><div class="v" data-to="25">0<span class="s">+</span></div><div class="l" data-i18n="m_tech">Technos</div><div class="track"><i data-w="88"></i></div></div>
-        <div class="gauge" style="--pc:var(--c-coral)"><div class="v" data-to="6">0<span class="s">+</span></div><div class="l" data-i18n="m_cli">Clients</div><div class="track"><i data-w="70"></i></div></div>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">02</span><span class="tx">Missions · Projets</span><span class="ln"></span></div>
-
-    <!-- missions / projects -->
-    <section class="panel c12 lift">
-      <div class="ph"><span class="t">Missions · Projets</span><span class="x">05 ACTIVES</span></div>
-      <div class="missions">
-        <div class="mc feat" style="--mcc:var(--c-coral)" data-case="focale">
-          <div class="mc-shot"><span class="badge">MSN-05</span><img src="portfolio/focale.webp" alt="Focale" loading="lazy" /></div>
-          <div class="mc-body">
-            <div class="top"><h3>Focale</h3><span class="st"><span class="led"></span>FLAGSHIP · EN DEV</span></div>
-            <p data-i18n="p_foc">Place de marché des pros de l'image (photo, vidéo, drone, montage, son) : réservation à prix fixe, paiement en séquestre libéré à la validation de la livraison, back-office de modération et de litiges. 10 microservices NestJS, Next.js 16.</p>
-            <div class="ft"><span>NESTJS · RABBITMQ · APISIX · NEXT 16</span><span class="go" data-i18n="open">ouvrir →</span></div>
-          </div>
-        </div>
-        <div class="mc" style="--mcc:var(--accent)" data-case="logareth">
-          <div class="mc-shot"><span class="badge">MSN-01</span><img src="portfolio/logareth.png" alt="Logareth" loading="lazy" /></div>
-          <div class="mc-body">
-            <div class="top"><h3>Logareth</h3><span class="st"><span class="led"></span>FLAGSHIP</span></div>
-            <p data-i18n="p_log">SaaS eSport multi-tenant — structures, gamers, events. Microservices NestJS + APISIX, Next.js 15.</p>
-            <div class="ft"><span>NESTJS · APISIX · NEXT</span><span class="go" data-i18n="open">ouvrir →</span></div>
-          </div>
-        </div>
-        <div class="mc" style="--mcc:var(--c-cyan)" data-case="vinbot">
-          <div class="mc-shot"><span class="badge">MSN-02</span><img src="portfolio/vinbot.png" alt="VinBOT" loading="lazy" /></div>
-          <div class="mc-body">
-            <div class="top"><h3>VinBOT</h3><span class="st"><span class="led"></span>FLAGSHIP</span></div>
-            <p data-i18n="p_vin">Sourcing Vinted par reconnaissance d'image (CLIP), scraping Playwright, alertes Telegram.</p>
-            <div class="ft"><span>CLIP · REDIS · MINIO</span><span class="go" data-i18n="open">ouvrir →</span></div>
-          </div>
-        </div>
-        <div class="mc" style="--mcc:var(--c-amber)" data-case="ronin">
-          <div class="mc-shot"><span class="badge">MSN-03</span><img src="portfolio/ronin.png" alt="Rōnin" loading="lazy" /></div>
-          <div class="mc-body">
-            <div class="top"><h3>Rōnin</h3><span class="st"><span class="led"></span>LIVE</span></div>
-            <p data-i18n="p_ron">App moto : trajets GPS, cartes hors-ligne, stats de roulage et carnet d'entretien. Flutter.</p>
-            <div class="ft"><span>FLUTTER · NESTJS</span><span class="go" data-i18n="open">ouvrir →</span></div>
-          </div>
-        </div>
-        <div class="mc" style="--mcc:var(--c-violet)" data-case="octave">
-          <div class="mc-shot"><span class="badge">MSN-04</span><img src="portfolio/octave.png" alt="Octave" loading="lazy" /></div>
-          <div class="mc-body">
-            <div class="top"><h3>Octave</h3><span class="st"><span class="led"></span>LIVE</span></div>
-            <p data-i18n="p_oct">Apprendre le piano au clavier MIDI : retour temps réel sur justesse, tempo, rythme. Web MIDI.</p>
-            <div class="ft"><span>NEXT · WEB MIDI</span><span class="go" data-i18n="open">ouvrir →</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">03</span><span class="tx">Parcours · Expérience</span><span class="ln"></span></div>
-
-    <!-- experience timeline (prominent) -->
-    <section class="panel c12 lift" style="--pc:var(--c-cyan)">
-      <div class="ph"><span class="t" style="--pc:var(--c-cyan)">Parcours · Trajectoire</span><span class="x">2022 → 2026</span></div>
-      <div class="tl">
-        <article class="tle"><div class="yr">2025—•</div><h4>Full-Stack Developer</h4><div class="org">Freelance · Paris</div><p data-i18n="x1">Conception &amp; livraison d'apps web &amp; mobiles full-stack.</p><div class="tt"><span>React</span><span>Next.js</span><span>NestJS</span><span>Flutter</span></div></article>
-        <article class="tle"><div class="yr">2025</div><h4>Lead Developer</h4><div class="org">Soft Process · Paris</div><p data-i18n="x2">Pilotage technique TS, PostgreSQL, Docker, revue de code.</p><div class="tt"><span>TypeScript</span><span>NestJS</span><span>Docker</span></div></article>
-        <article class="tle"><div class="yr">2023—25</div><h4>Software Development Trainer</h4><div class="org">Freelance · IDF</div><p data-i18n="x3">Encadrement d'étudiants, projets pratiques, autonomie.</p><div class="tt"><span>Mentorat</span><span>Web</span><span>Mobile</span></div></article>
-        <article class="tle"><div class="yr">2023—25</div><h4>Mobile Software Engineer</h4><div class="org">Eviden / Atos · Cergy</div><p data-i18n="x4">Messagerie sécurisée Flutter, plugins Java, backend.</p><div class="tt"><span>Flutter</span><span>Kotlin</span><span>Java</span></div></article>
-        <article class="tle"><div class="yr">2022—23</div><h4>Full-Stack Developer</h4><div class="org">Fixers · Paris</div><p data-i18n="x5">Back-office Laravel/MySQL, chatbot, analytics.</p><div class="tt"><span>Laravel</span><span>MySQL</span></div></article>
-        <article class="tle edu"><div class="yr">2025</div><h4>Master · Architecte SI</h4><div class="org">ETNA</div><p data-i18n="x6">Spécialisation Cloud &amp; Micro-services.</p><div class="tt"><span>Cloud</span><span>Micro-services</span></div></article>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">04</span><span class="tx">Services · Recommandations</span><span class="ln"></span></div>
-
-    <!-- services -->
-    <section class="panel c7 lift">
-      <div class="ph"><span class="t">Services · Ce que je fais</span><span class="x">3 PÔLES</span></div>
-      <div class="svc">
-        <div class="s" style="--sc:var(--accent)">
-          <div class="ic">⬡</div>
-          <h4 data-i18n="sv1t">Web Full-Stack</h4>
-          <p data-i18n="sv1p">Apps web de l'archi au déploiement : APIs robustes, front réactif, données fiables.</p>
-          <ul><li>React · Next.js</li><li>NestJS · Node</li><li>PostgreSQL</li></ul>
-        </div>
-        <div class="s" style="--sc:var(--c-amber)">
-          <div class="ic">▤</div>
-          <h4 data-i18n="sv2t">Mobile</h4>
-          <p data-i18n="sv2p">Apps iOS/Android performantes, natives ou cross-platform, du proto au store.</p>
-          <ul><li>Flutter · Dart</li><li>React Native</li><li>Kotlin · Java</li></ul>
-        </div>
-        <div class="s" style="--sc:var(--c-cyan)">
-          <div class="ic">◈</div>
-          <h4 data-i18n="sv3t">Lead · DevOps</h4>
-          <p data-i18n="sv3p">Pilotage technique, revue de code, CI/CD et mise en prod sereine.</p>
-          <ul><li>Docker · CI/CD</li><li>Code review</li><li>Archi micro-services</li></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- testimonials -->
-    <section class="panel c5 lift" style="--pc:var(--c-violet)">
-      <div class="ph"><span class="t" style="--pc:var(--c-violet)">Transmissions reçues</span><span class="x">REF</span></div>
-      <div class="quotes">
-        <div class="q">
-          <p data-i18n="q1">« Autonome et rigoureux : il a pris l'archi en main et livré une app stable, dans les temps. »</p>
-          <div class="by">— <b>Lead Tech</b> · Soft Process</div>
-        </div>
-        <div class="q">
-          <p data-i18n="q2">« Très à l'aise du back au mobile : sur l'app de messagerie sécurisée, du natif solide livré proprement. »</p>
-          <div class="by">— <b>Manager</b> · Eviden / Atos</div>
-        </div>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">05</span><span class="tx">Capacités · Stack</span><span class="ln"></span></div>
-
-    <!-- stack telemetry -->
-    <section class="panel c8 lift" style="--pc:var(--c-lime)">
-      <div class="ph"><span class="t" style="--pc:var(--c-lime)">Télémétrie · Stack</span><span class="x">% MAÎTRISE</span></div>
-      <div class="tel">
-        <div class="row"><div class="l"><b>TypeScript · JS</b><span class="pct">95%</span></div><div class="bar2"><i data-w="95"></i></div></div>
-        <div class="row"><div class="l"><b>React · Next.js</b><span class="pct">92%</span></div><div class="bar2"><i data-w="92"></i></div></div>
-        <div class="row"><div class="l"><b>NestJS · Node</b><span class="pct">90%</span></div><div class="bar2"><i data-w="90"></i></div></div>
-        <div class="row"><div class="l"><b>Flutter · Mobile</b><span class="pct">82%</span></div><div class="bar2"><i data-w="82"></i></div></div>
-        <div class="row"><div class="l"><b>PostgreSQL · DevOps</b><span class="pct">86%</span></div><div class="bar2"><i data-w="86"></i></div></div>
-      </div>
-      <div class="tags" style="display:none"></div>
-      <div class="mods" style="--pc:var(--c-lime);margin-top:22px">
-        <div class="mod"><div class="ml">Langages</div><div class="mi"><span><img src="portfolio/icons/typescript.svg" alt="">TypeScript</span><span><img src="portfolio/icons/javascript.svg" alt="">JavaScript</span><span><img src="portfolio/icons/python.svg" alt="">Python</span><span><img src="portfolio/icons/php.svg" alt="">PHP</span><span><img src="portfolio/icons/openjdk.svg" alt="">Java</span><span><img src="portfolio/icons/sharp.svg" alt="">C#</span><span><img src="portfolio/icons/kotlin.svg" alt="">Kotlin</span><span><img src="portfolio/icons/gnubash.svg" alt="">Bash</span></div></div>
-        <div class="mod"><div class="ml">Front-end</div><div class="mi"><span><img src="portfolio/icons/react.svg" alt="">React</span><span><img src="portfolio/icons/nextdotjs.svg" alt="">Next.js</span><span><img src="portfolio/icons/vuedotjs.svg" alt="">Vue.js</span><span><img src="portfolio/icons/html5.svg" alt="">HTML</span><span><img src="portfolio/icons/css.svg" alt="">CSS</span></div></div>
-        <div class="mod"><div class="ml">Back-end</div><div class="mi"><span><img src="portfolio/icons/nodedotjs.svg" alt="">Node.js</span><span><img src="portfolio/icons/nestjs.svg" alt="">NestJS</span><span><img src="portfolio/icons/express.svg" alt="">Express</span><span><img src="portfolio/icons/laravel.svg" alt="">Laravel</span><span><img src="portfolio/icons/symfony.svg" alt="">Symfony</span><span><img src="portfolio/icons/django.svg" alt="">Django</span></div></div>
-        <div class="mod"><div class="ml">Mobile · Data · DevOps</div><div class="mi"><span><img src="portfolio/icons/flutter.svg" alt="">Flutter</span><span><img src="portfolio/icons/react.svg" alt="">React Native</span><span><img src="portfolio/icons/postgresql.svg" alt="">PostgreSQL</span><span><img src="portfolio/icons/mysql.svg" alt="">MySQL</span><span><img src="portfolio/icons/mongodb.svg" alt="">MongoDB</span><span><img src="portfolio/icons/redis.svg" alt="">Redis</span><span><img src="portfolio/icons/docker.svg" alt="">Docker</span><span>APISIX</span><span>CI/CD</span><span><img src="portfolio/icons/gitlab.svg" alt="">GitLab</span><span><img src="portfolio/icons/linux.svg" alt="">Linux</span></div></div>
-      </div>
-    </section>
-
-    <!-- signal / now -->
-    <section class="panel c4 lift" style="--pc:var(--c-amber)">
-      <div class="ph"><span class="t" style="--pc:var(--c-amber)">Signal</span><span class="x">RT</span></div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.7">
-        <div>BUILD <span class="acc" style="color:var(--ok)">✓ passing</span></div>
-        <div>DEPLOY <span style="color:var(--ok)">▲ prod</span></div>
-        <div data-i18n="learning">EN VEILLE techno</div>
-      </div>
-      <div class="wave" style="--pc:var(--c-amber)">
-        <i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:.9s"></i>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">06</span><span class="tx">Activité · Temps réel</span><span class="ln"></span></div>
-
-    <!-- contribution heatmap -->
-    <section class="panel c8 lift">
-      <div class="ph"><span class="t">Activité · Commits</span><span class="x">52 SEMAINES</span></div>
-      <div class="heat" id="heat"></div>
-      <div class="heat-legend"><span data-i18n="less">moins</span><i style="background:var(--line)"></i><i class="l1" style="background:color-mix(in oklch,var(--accent) 28%,var(--line))"></i><i class="l2" style="background:color-mix(in oklch,var(--accent) 52%,transparent)"></i><i class="l3" style="background:color-mix(in oklch,var(--accent) 76%,transparent)"></i><i class="l4" style="background:var(--accent)"></i><span data-i18n="more">plus</span></div>
-    </section>
-
-    <!-- rōnin live gps -->
-    <section class="panel c4 lift" style="--pc:var(--c-amber)">
-      <div class="ph"><span class="t" style="--pc:var(--c-amber)">Rōnin · GPS Live</span><span class="x">RT</span></div>
-      <div class="gps">
-        <span class="tagtop">● COL DE LA SCHLUCHT</span>
-        <span class="dist" id="gpsDist">128 km</span>
-        <svg viewBox="0 0 320 188" preserveAspectRatio="none">
-          <g class="roads">
-            <line x1="0" y1="60" x2="320" y2="40"/><line x1="0" y1="130" x2="320" y2="150"/>
-            <line x1="90" y1="0" x2="70" y2="188"/><line x1="220" y1="0" x2="245" y2="188"/>
-          </g>
-          <path class="route" id="gpsRoute" d="M20 170 C 70 150, 60 110, 120 100 S 210 95, 195 60 S 130 40, 200 26 S 280 30, 300 18"/>
-          <circle id="gpsDot" r="5" fill="var(--c-amber)"/>
-        </svg>
-        <div class="hud"><div class="sp"><span id="gpsSpeed">67</span> <small>km/h</small></div><div class="lb2" data-i18n="riding">en route</div></div>
-      </div>
-    </section>
-
-    <div class="sep"><span class="n">07</span><span class="tx">Système · Contact</span><span class="ln"></span></div>
-
-    <!-- terminal -->
-    <section class="panel c7 lift">
-      <div class="ph"><span class="t">Console</span><span class="x" data-i18n="term_hint">TAPE help</span></div>
-      <div class="term">
-        <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">visiteur@maem: ~ — zsh</span></div>
-        <div class="term-screen2">
-          <div class="term-out" id="tout"></div>
-          <div class="term-in"><span class="tpr"><span class="u">visiteur</span><span class="at">@</span><span class="h">maem</span><span class="d">:</span><span class="pa">~</span><span class="d">$</span></span><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" /><span class="caret"></span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- comms -->
-    <section class="panel c5 lift" style="--pc:var(--c-coral)">
-      <div class="ph"><span class="t" style="--pc:var(--c-coral)">Comms · Contact</span><span class="x">OPEN</span></div>
-      <div class="comms">
-        <a href="mailto:mohamedelmparis@gmail.com"><span><span class="k">Email</span><br>mohamedelmparis@gmail.com</span><span>→</span></a>
-        <a href="https://www.linkedin.com/in/mohamed-el-marzouki" target="_blank" rel="noopener"><span><span class="k">LinkedIn</span><br>in/mohamed-el-marzouki</span><span>↗</span></a>
-        <a href="portfolio/CV-Mohamed-El-Marzouki.html" target="_blank" rel="noopener"><span><span class="k" data-i18n="cv_k">Document</span><br><span data-i18n="cv_v">Voir le CV</span></span><span>↗</span></a>
-      </div>
-    </section>
-
+<main>
+<section class="s3d accueil" id="accueil" data-lot="accueil">
+  <div class="txt">
+    <img class="portrait" src="assets/portrait.webp" width="76" height="76" alt="Portrait de Mohamed Anes El Marzouki">
+    <h1>Mohamed Anes<br>El Marzouki</h1>
+    <p class="chapo" data-i="chapo">Développeur full-stack et lead. Je conçois et livre des applications web et mobiles, de l’architecture au déploiement.</p>
+    <p class="dispo" data-i="dispo">Disponible en CDI ou en freelance, à Paris</p>
+    <p class="actions"><a class="bouton" href="#focale" data-i="voirProjets">Voir les projets</a><a class="lien" href="portfolio/CV-Mohamed-El-Marzouki.html" data-i="cv">Lire le CV</a></p>
+    <p class="aide" data-i="aide">Chaque parcelle est un projet. Faites défiler pour les visiter, ou faites glisser la maquette pour la tourner.</p>
   </div>
+</section>
+
+<div id="projets">
+<section class="s3d projet" id="focale" data-lot="focale">
+  <div class="txt">
+    <h2>Focale</h2>
+    <p class="genre" data-i="focaleG">Place de marché avec paiement en séquestre. En développement.</p>
+    <p data-i="focaleD">Photographes, vidéastes, pilotes de drone, monteurs, ingénieurs du son : le client réserve une prestation à prix fixe et paie à la réservation. L’argent reste bloqué, et le pro est payé quand le client valide la livraison.</p>
+    <ul data-i="focaleP"><li>Séquestre : payé, bloqué, livré, libéré</li><li>10 microservices, une base Postgres chacun</li><li>Événements RabbitMQ et outbox idempotente</li><li>380 fichiers de tests : unitaires, e2e, Playwright</li></ul>
+    <p class="stack">Next.js 16, React 19, NestJS 11, PostgreSQL 17, RabbitMQ, Redis, APISIX</p>
+    <button class="ecrans" type="button" data-projet="focale"></button>
+  </div>
+</section>
+<section class="s3d projet" id="logareth" data-lot="logareth">
+  <div class="txt">
+    <h2>Logareth</h2>
+    <p class="genre" data-i="logarethG">Plateforme SaaS pour l’eSport, multi-tenant</p>
+    <p data-i="logarethD">Structures, joueurs, prestataires et spectateurs de l’eSport réunis au même endroit : équipes, événements, fil social et place de marché, sur des microservices isolés par structure.</p>
+    <ul data-i="logarethP"><li>Isolation des données par structure</li><li>Rôles et droits générés pour chaque structure</li><li>Passerelle APISIX en forward-auth</li><li>Fil social et place de marché de prestations</li></ul>
+    <p class="stack">Next.js 15, React 19, NestJS 11, TypeORM, PostgreSQL 17, APISIX, Docker</p>
+    <button class="ecrans" type="button" data-projet="logareth"></button>
+  </div>
+</section>
+<section class="s3d projet" id="vinbot" data-lot="vinbot">
+  <div class="txt">
+    <h2>VinBOT</h2>
+    <p class="genre" data-i="vinbotG">Veille automatisée par reconnaissance d’image</p>
+    <p data-i="vinbotD">À partir d’une photo de référence, VinBOT surveille Vinted, compare chaque article visuellement et envoie une alerte Telegram quand il trouve une correspondance.</p>
+    <ul data-i="vinbotP"><li>Comparaison visuelle CLIP exécutée en local</li><li>Scraping en temps réel et dédoublonnage</li><li>Workers multi-régions avec Redis et BullMQ</li><li>Alertes Telegram ciblées</li></ul>
+    <p class="stack">NestJS, CLIP, Playwright, PostgreSQL, Redis, BullMQ, MinIO, APISIX</p>
+    <button class="ecrans" type="button" data-projet="vinbot"></button>
+  </div>
+</section>
+<section class="s3d projet" id="ronin" data-lot="ronin">
+  <div class="txt">
+    <h2>Rōnin</h2>
+    <p class="genre" data-i="roninG">Application mobile, carnet de route moto. En ligne.</p>
+    <p data-i="roninD">Chaque sortie est enregistrée en GPS, avec cartes hors ligne et statistiques de roulage. Le carnet d’entretien prévient au bon kilométrage.</p>
+    <ul data-i="roninP"><li>Enregistrement GPS en temps réel</li><li>Cartes hors ligne</li><li>Statistiques : vitesse, inclinaison</li><li>Carnet d’entretien de la moto</li></ul>
+    <p class="stack">Flutter, Dart, NestJS, PostgreSQL</p>
+    <button class="ecrans" type="button" data-projet="ronin"></button>
+  </div>
+</section>
+<section class="s3d projet" id="octave" data-lot="octave">
+  <div class="txt">
+    <h2>Octave</h2>
+    <p class="genre" data-i="octaveG">Application web pour apprendre le piano. En ligne.</p>
+    <p data-i="octaveD">On branche un clavier MIDI, les notes défilent, et l’application analyse en direct la justesse, le tempo et le rythme. Avec une progression gamifiée et une bibliothèque de morceaux.</p>
+    <ul data-i="octaveP"><li>Lecture du clavier par l’API Web MIDI</li><li>Retour en temps réel sur la justesse et le tempo</li><li>Progression gamifiée</li><li>Bibliothèque de morceaux</li></ul>
+    <p class="stack">Next.js, Web MIDI, NestJS, PostgreSQL</p>
+    <button class="ecrans" type="button" data-projet="octave"></button>
+  </div>
+</section>
 </div>
 
-<!-- project lightbox -->
-<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true">
-  <div class="lb-bd" data-lb-close></div>
-  <div class="lb-panel">
-    <div class="lb-head">
-      <div><div class="k" id="lbK">—</div><h3 id="lbT">—</h3></div>
-      <div style="display:flex;align-items:center;gap:14px;"><span class="tech" id="lbTech">—</span><button class="lb-close" data-lb-close>ESC ✕</button></div>
-    </div>
-    <div class="lb-main">
-      <div style="position:relative;">
-        <div class="lb-stage" id="lbStage"></div>
-        <button class="lb-nav prev" id="lbPrev" aria-label="Précédent">←</button>
-        <button class="lb-nav next" id="lbNext" aria-label="Suivant">→</button>
-      </div>
-      <div class="lb-info">
-        <p id="lbDesc">—</p>
-        <div id="lbStory"></div>
-        <div class="h" data-i18n="highlights">Points clés</div>
-        <ul id="lbHigh"></ul>
-        <div class="h">Stack</div>
-        <div class="chips" id="lbChips"></div>
-      </div>
-    </div>
-    <div class="lb-thumbs" id="lbThumbs"></div>
+<div id="plat">
+<section id="parcours">
+  <div class="tete"><h2 data-i="nParcours">Parcours</h2>
+    <dl class="chiffres"><div><dd>4+</dd><dt data-i="cAns">ans d’expérience</dt></div><div><dd>12+</dd><dt data-i="cProj">projets</dt></div><div><dd>6+</dd><dt>clients</dt></div></dl></div>
+  <div class="scn" id="frise" hidden></div>
+  <div class="planning">
+    <div class="annees" aria-hidden="true"><i></i><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+    <article style="--d:75%;--l:25%" class="encours"><div><h3 data-i="e1">Développeur full-stack</h3><p>Freelance, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q1">Depuis octobre 2025</p><p class="quoi" data-i="x1">Applications web et mobiles pour des clients variés, de l’architecture à la mise en production. React, Next.js, NestJS, Flutter.</p></article>
+    <article style="--d:65%;--l:11.7%"><div><h3 data-i="e2">Lead developer</h3><p>Soft Process, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q2">Avril à octobre 2025</p><p class="quoi" data-i="x2">Pilotage technique d’une solution TypeScript : architecture, revue de code, performance et sécurité. NestJS, PostgreSQL, Docker.</p></article>
+    <article style="--d:23.3%;--l:56.7%"><div><h3 data-i="e3">Formateur web et mobile</h3><p data-i="o3">Freelance, Île-de-France</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q3">Mars 2023 à décembre 2025</p><p class="quoi" data-i="x3">Encadrement d’étudiants : sessions pratiques, revues de code, accompagnement vers l’autonomie.</p></article>
+    <article style="--d:21.7%;--l:46.7%"><div><h3 data-i="e4">Ingénieur logiciel mobile</h3><p data-i="o4">Atos puis Eviden, Cergy</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q4">Février 2023 à mai 2025</p><p class="quoi" data-i="x4">Messagerie sécurisée en Flutter et Kotlin, plugins Java, intégration backend.</p></article>
+    <article style="--d:3.3%;--l:18.4%"><div><h3 data-i="e5">Développeur full-stack</h3><p>Fixers, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q5">Mars 2022 à janvier 2023</p><p class="quoi" data-i="x5">Back-office Laravel et MySQL, chatbot, fonctions analytiques.</p></article>
+    <article style="--d:60%;--l:20%" class="etude"><div><h3 data-i="e6">Master, architecte de système d’information</h3><p>ETNA</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q6">Diplôme obtenu en 2025</p><p class="quoi" data-i="x6">Spécialisation cloud et microservices, titre RNCP de niveau 7.</p></article>
   </div>
+  <div class="avis">
+    <blockquote><p data-i="a1">« Autonome et rigoureux : il a pris l’archi en main et livré une app stable, dans les temps. »</p><footer>Lead tech, Soft Process</footer></blockquote>
+    <blockquote><p data-i="a2">« Très à l’aise du back au mobile : sur l’app de messagerie sécurisée, du natif solide livré proprement. »</p><footer>Manager, Eviden / Atos</footer></blockquote>
+  </div>
+</section>
+<section id="competences">
+  <div class="tete"><h2 data-i="nComp">Compétences</h2></div>
+  <div class="poles">
+    <div><h3 data-i="s1">Web full-stack</h3><p data-i="s1p">Des API robustes, un front réactif et des données fiables, avec React, Next.js, NestJS et PostgreSQL.</p></div>
+    <div><h3 data-i="s2">Mobile</h3><p data-i="s2p">Des applications iOS et Android, natives ou multiplateformes, du prototype au store, avec Flutter, React Native et Kotlin.</p></div>
+    <div><h3 data-i="s3">Lead et DevOps</h3><p data-i="s3p">Pilotage technique, revue de code, intégration continue et mise en production, avec Docker et GitLab.</p></div>
+  </div>
+  <div class="scn" id="palets" hidden></div>
+  <div id="technos"></div>
+</section>
 </div>
 
-<footer class="foot">
-  <span>© 2026 · M.A. EL MARZOUKI · <b>MISSION CONTROL v3</b></span>
-  <span><b id="uptime">UPTIME ∞</b> · ALL SYSTEMS NOMINAL</span>
-</footer>
+<section class="s3d contact" id="contact" data-lot="libre" data-tot>
+  <div class="txt">
+    <h2>Contact</h2>
+    <p class="chapo" data-i="contactP"><span class="si3d">La sixième parcelle est libre. </span>Écrivez-moi ou appelez-moi pour un poste en CDI ou une mission en freelance.</p>
+    <ul class="canaux">
+      <li><a href="mailto:mohamedelmparis@gmail.com">mohamedelmparis@gmail.com</a></li>
+      <li><a href="tel:+33767657165">+33&nbsp;7&nbsp;67&nbsp;65&nbsp;71&nbsp;65</a></li>
+      <li><a href="https://www.linkedin.com/in/mohamed-el-marzouki" target="_blank" rel="noopener">linkedin.com/in/mohamed-el-marzouki</a></li>
+      <li><a href="portfolio/CV-Mohamed-El-Marzouki.html" data-i="cv">Lire le CV</a></li>
+    </ul>
+    <p class="aide" data-i="pied">Paris. Français, arabe, anglais. © 2026 Mohamed Anes El Marzouki.</p>
+  </div>
+</section>
+</main>
 
-<script>
-(function(){
-  var root=document.documentElement;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---- i18n ---- */
-  var EN={role:'Full-Stack Developer · Lead',
-    bio:"I design and ship <b>web &amp; mobile</b> applications, from architecture to deployment — focused on <b>performance</b>, <b>security</b> and code quality.",
-    avail:'Open · Permanent / Freelance', yrs:'yrs', m_years:'Years', m_proj:'Projects', m_tech:'Tech', m_cli:'Clients',
-    learning:'LEARNING mode', open:'open →', term_hint:'TYPE help', cv_k:'Document', cv_v:'View CV',
-    p_log:'Multi-tenant eSport SaaS — structures, gamers, events. NestJS + APISIX microservices, Next.js 15.',
-    p_vin:'Vinted sourcing via image recognition (CLIP), Playwright scraping, Telegram alerts.',
-    p_ron:'Motorcycle app: GPS rides, offline maps, riding stats and maintenance log. Flutter.',
-    p_oct:'Learn piano on a MIDI keyboard: real-time feedback on accuracy, tempo, rhythm. Web MIDI.',
-    p_foc:'Marketplace for image professionals (photo, video, drone, editing, sound): fixed-price booking, escrow payment released when the client approves the delivery, moderation and dispute back-office. 10 NestJS microservices, Next.js 16.'};
-  var orig={}, lang='fr';
-  document.querySelectorAll('[data-i18n]').forEach(function(el,i){el.dataset.k2=i;orig[i]=el.innerHTML;});
-  function applyLang(){
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k=el.getAttribute('data-i18n'),i=el.dataset.k2;
-      el.innerHTML = (lang==='en'&&EN[k])?EN[k]:orig[i];
-    });
-    document.getElementById('langL').textContent=lang.toUpperCase();
-    root.setAttribute('lang',lang);
-  }
-  try{lang=localStorage.getItem('maem_lang')||'fr';}catch(e){}
-  document.getElementById('langBtn').onclick=function(){lang=lang==='en'?'fr':'en';try{localStorage.setItem('maem_lang',lang);}catch(e){}applyLang();};
-
-  /* ---- theme ---- */
-  function applyTheme(t){root.setAttribute('data-theme',t);document.getElementById('themeL').textContent=t.toUpperCase();document.querySelector('#themeBtn').firstChild.textContent=t==='dark'?'☾ ':'☀ ';try{localStorage.setItem('maem_theme',t);}catch(e){}}
-  var th='dark';try{th=localStorage.getItem('maem_theme')||'dark';}catch(e){}
-  document.getElementById('themeBtn').onclick=function(){applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');};
-
-  /* ---- clock + uptime ---- */
-  var t0=Date.now();
-  function tick(){
-    var d=new Date();
-    document.getElementById('clock').textContent=d.toLocaleTimeString('fr-FR',{hour12:false});
-    var s=Math.floor((Date.now()-t0)/1000);
-    document.getElementById('uptime').textContent='UPTIME '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-  }
-  setInterval(tick,1000);
-
-  /* ---- animate gauges + counters when ready ---- */
-  function animate(){
-    document.querySelectorAll('[data-w]').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%';});
-    document.querySelectorAll('.gauge .v[data-to]').forEach(function(el){
-      var to=+el.getAttribute('data-to'),s=el.querySelector('.s'),suf=s?s.outerHTML:'',st=null;
-      function step(ts){if(!st)st=ts;var p=Math.min((ts-st)/900,1);el.innerHTML=Math.round((1-Math.pow(1-p,3))*to)+suf;if(p<1)requestAnimationFrame(step);}
-      requestAnimationFrame(step);
-    });
-  }
-
-  /* ---- custom cursor ---- */
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-    var cd=document.getElementById('curDot'),cr=document.getElementById('curRing');
-    var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
-    addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;cd.style.transform='translate('+mx+'px,'+my+'px)';});
-    (function rl(){rx+=(mx-rx)*.2;ry+=(my-ry)*.2;cr.style.transform='translate('+rx+'px,'+ry+'px)';requestAnimationFrame(rl);})();
-    addEventListener('pointerover',function(e){cr.classList.toggle('lg',!!e.target.closest('a,button,input,.mc,.tle,.lb-thumbs button,.comms a,.svc .s,[data-lb-close],.lb-nav,.chip'));});
-    addEventListener('pointerdown',function(){cr.classList.add('dn');});
-    addEventListener('pointerup',function(){cr.classList.remove('dn');});
-    document.addEventListener('mouseleave',function(){cd.style.opacity=cr.style.opacity=0;});
-    document.addEventListener('mouseenter',function(){cd.style.opacity=cr.style.opacity=1;});
-  }
-
-  /* ---- heatmap + gps live ---- */
-  function buildExtras(){
-    var heat=document.getElementById('heat');
-    if(heat && !heat.children.length){
-      var cls=['','l1','l2','l3','l4'];
-      for(var w=0;w<52;w++)for(var d=0;d<7;d++){
-        var i=document.createElement('i');var r=Math.random();
-        var lvl=r<.42?0:r<.66?1:r<.84?2:r<.95?3:4;
-        if(lvl)i.className=cls[lvl];
-        heat.appendChild(i);
-      }
-    }
-    var route=document.getElementById('gpsRoute'),dot=document.getElementById('gpsDot'),spd=document.getElementById('gpsSpeed');
-    if(route&&dot){
-      var len=route.getTotalLength();
-      route.style.strokeDasharray=len;route.style.strokeDashoffset=reduce?0:len;
-      var t=0;
-      function gps(){
-        t=(t+0.0016)%1;
-        if(!reduce)route.style.strokeDashoffset=len*(1-Math.min(t*1.4,1));
-        var p=route.getPointAtLength(len*t);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);
-        if(spd&&Math.random()<.05)spd.textContent=Math.round(58+Math.random()*22);
-        requestAnimationFrame(gps);
-      }
-      if(reduce){dot.setAttribute('cx',route.getPointAtLength(len).x);dot.setAttribute('cy',route.getPointAtLength(len).y);}
-      else requestAnimationFrame(gps);
-    }
-  }
-
-  /* ---- terminal ---- */
-  var tout=document.getElementById('tout'), tin=document.getElementById('tin');
-  function pr(h){var d=document.createElement('div');d.innerHTML=h;tout.appendChild(d);tout.scrollTop=tout.scrollHeight;}
-  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-  var CMD={
-    help:function(){pr('<span class="res">commandes: <span class="acc">whoami stack projects experience contact cv theme lang clear</span></span>');},
-    whoami:function(){pr('<span class="res"><b>Mohamed Anes El Marzouki</b> — '+(lang==='en'?'Full-Stack Developer &amp; Lead. 4+ yrs. Paris.':'Full-Stack Developer &amp; Lead. 4+ ans. Paris.')+'</span>');},
-    stack:function(){pr('<span class="res">TypeScript · React/Next · NestJS · Flutter · PostgreSQL · Docker · <span class="acc">+ '+(lang==='en'?'always learning':'toujours en veille')+'</span></span>');},
-    projects:function(){pr('<span class="res"><b>Focale</b> · <b>Logareth</b> · <b>VinBOT</b> · <b>Rōnin</b> · <b>Octave</b> — '+(lang==='en'?'click a mission card to open.':'clique une carte mission pour ouvrir.')+'</span>');},
-    experience:function(){pr('<span class="res">2025→ Freelance · 2025 Lead@Soft Process · 2023-25 Trainer · 2023-25 Eviden/Atos · 2022-23 Fixers</span>');},
-    contact:function(){pr('<span class="res">mohamedelmparis@gmail.com · in/mohamed-el-marzouki</span>');},
-    cv:function(){pr('<span class="res">→ <a class="acc" href="portfolio/CV-Mohamed-El-Marzouki.html" target="_blank" rel="noopener">CV ↗</a></span>');},
-    theme:function(){applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');pr('<span class="res">theme → '+root.getAttribute('data-theme')+'</span>');},
-    lang:function(){lang=lang==='en'?'fr':'en';applyLang();pr('<span class="res">lang → '+lang+'</span>');},
-    clear:function(){tout.innerHTML='';},
-    sudo:function(){pr('<span class="er">'+(lang==='en'?"nice try. no root on my motivation 😎":"bien tenté. pas de root sur ma motivation 😎")+'</span>');}
-  };
-  function runCmd(raw){var c=raw.trim();pr('<span class="echo"><span class="tpr"><span class="u">visiteur</span><span class="at">@</span><span class="h">maem</span><span class="d">:</span><span class="pa">~</span><span class="d">$</span></span> '+esc(c)+'</span>');if(!c)return;var n=c.split(/\s+/)[0].toLowerCase();(CMD[n]||function(){pr('<span class="er">'+(lang==='en'?'command not found':'commande introuvable')+': '+esc(n)+'</span><span class="res"> — '+(lang==='en'?'type ':'tape ')+'<span class="acc">help</span></span>');})();}
-  tin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=tin.value;tin.value='';runCmd(v);}});
-  document.querySelector('.term-screen2').addEventListener('click',function(e){if(!e.target.closest('a'))tin.focus();});
-
-  /* ---- mission cards → in-page image lightbox ---- */
-  var CASES={
-    focale:{t:'Focale',k:'Marketplace · paiement en séquestre',tech:'NestJS · RabbitMQ · APISIX · Next.js 16',c:'var(--c-coral)',
-      shots:['portfolio/focale.webp','portfolio/focale-2.webp','portfolio/focale-3.webp','portfolio/focale-4.webp','portfolio/focale-5.webp','portfolio/focale-6.webp','portfolio/focale-7.webp','portfolio/focale-8.webp'],
-      desc:"Place de marché française des pros de l'image : photographes, vidéastes, pilotes de drone, monteurs, ingénieurs du son. Le client réserve une prestation à prix fixe ou publie une annonce pour recevoir des devis. Il paie à la réservation, l'argent reste bloqué, et le pro est payé quand le client valide la livraison. L'application tourne de bout en bout en local avec un paiement simulé ; restent le branchement de Stripe et l'hébergement.",
-      story:[
-        ['Problème',"Payer d'avance un inconnu pour un mariage ou un film d'entreprise freine le client, et le pro veut être sûr d'être payé. Les annuaires laissent la transaction hors plateforme : aucune garantie, aucun recours en cas de désaccord."],
-        ['Solution',"Un parcours complet : recherche avec carte par département, fiche pro avec catalogue à prix fixe et portfolio, devis, réservation, messagerie, séquestre, livraison, avis vérifiés (un avis = une mission payée), litiges avec médiation, et un back-office pour l'équipe."],
-        ['Architecture',"Monorepo pnpm + Turborepo. Le front Next.js relaie /api vers une passerelle APISIX (forward-auth), devant 10 microservices NestJS ayant chacun sa base Postgres. Les services se parlent par événements RabbitMQ publiés via une outbox, avec consommateurs idempotents et file de lettres mortes. Redis pour le temps réel, MinIO pour les médias."],
-        ['Choix techniques',"Paiement derrière un adaptateur (simulé, puis Stripe Connect) et registre en partie double. Recherche plein texte dans Postgres plutôt qu'Elasticsearch. Modération d'images gratuite et auto-hébergée (nsfwjs, CLIP, tesseract). 32 décisions tracées en ADR."],
-        ["Ce que j'ai appris","Modéliser l'argent comme un automate d'états auditable, garder plusieurs services cohérents sans transaction distribuée, et traiter sécurité, RGPD et accessibilité dès le premier lot plutôt qu'en fin de projet."]
-      ],
-      high:['Séquestre : payé → bloqué → livré → libéré','10 microservices, une base Postgres chacun','Événements RabbitMQ + outbox idempotente','Back-office : rôles, modération, litiges, audit','380 fichiers de tests : unitaires, e2e, Playwright','Design system maison « Studio », clair et sombre'],
-      chips:['Next.js 16','React 19','Tailwind 4','NestJS 11','PostgreSQL 17','RabbitMQ','Redis','MinIO','APISIX','Playwright']},
-    logareth:{t:'Logareth',k:'SaaS eSport · multi-tenant',tech:'NestJS · APISIX · PostgreSQL · Next.js 15',c:'var(--accent)',shots:['portfolio/logareth.png','portfolio/logareth-2.png','portfolio/logareth-3.png'],
-      desc:"Plateforme SaaS réunissant structures, gamers, prestataires et spectateurs de l'eSport : équipes, événements, fil social et marketplace, sur une stack microservices isolée par structure.",
-      high:['Isolation multi-tenant par structure_id','Rôles RBAC auto-générés par structure','Gateway APISIX en forward-auth','Fil social + marketplace de prestations'],
-      chips:['NestJS 11','TypeORM','PostgreSQL 17','APISIX','Next.js 15','React 19','Docker']},
-    vinbot:{t:'VinBOT',k:'Sourcing IA · microservices',tech:'NestJS · CLIP · Redis/BullMQ · MinIO',c:'var(--c-cyan)',shots:['portfolio/vinbot.png','portfolio/vinbot-2.png','portfolio/vinbot-3.png'],
-      desc:"Veille automatisée sur Vinted à partir d'une image de référence : matching visuel par embeddings CLIP en local, scraping Playwright et alertes Telegram ciblées.",
-      high:['Matching visuel CLIP exécuté en local','Scraping temps réel + dédoublonnage','Workers multi-régions (Redis/BullMQ)','Alertes Telegram sur correspondances'],
-      chips:['NestJS','APISIX','PostgreSQL','Redis/BullMQ','MinIO','Playwright','CLIP']},
-    ronin:{t:'Rōnin',k:'Mobile · carnet de route',tech:'Flutter · Dart · NestJS · PostgreSQL',c:'var(--c-amber)',shots:['portfolio/ronin.png','portfolio/ronin-2.png','portfolio/ronin-3.png'],
-      desc:"Application moto : chaque sortie enregistrée en GPS, cartes hors-ligne, statistiques de roulage et carnet d'entretien qui prévient au bon kilométrage.",
-      high:['Enregistrement GPS temps réel','Cartes hors-ligne','Stats de roulage (vitesse, inclinaison)',"Carnet d'entretien moto"],
-      chips:['Flutter','Dart','NestJS','PostgreSQL']},
-    octave:{t:'Octave',k:'Web · apprentissage piano',tech:'Next.js · Web MIDI · NestJS',c:'var(--c-violet)',shots:['portfolio/octave.png','portfolio/octave-2.png','portfolio/octave-3.png'],
-      desc:"Apprendre le piano au clavier MIDI : les notes défilent, l'app analyse en temps réel justesse, tempo et rythme, avec progression gamifiée et bibliothèque de morceaux.",
-      high:['Lecture clavier via Web MIDI API','Retour temps réel : justesse, tempo','Progression gamifiée','Bibliothèque de morceaux'],
-      chips:['Next.js','Web MIDI','NestJS','PostgreSQL']}
-  };
-  var lb=document.getElementById('lb'),lbStage=document.getElementById('lbStage'),lbThumbs=document.getElementById('lbThumbs');
-  var lbT=document.getElementById('lbT'),lbK=document.getElementById('lbK'),lbTech=document.getElementById('lbTech');
-  var curCase=null,curImg=0;
-  function lbShow(i){
-    var cc=CASES[curCase];curImg=(i+cc.shots.length)%cc.shots.length;
-    lbStage.style.backgroundImage='url('+cc.shots[curImg]+')';
-    Array.prototype.forEach.call(lbThumbs.children,function(el,idx){el.classList.toggle('on',idx===curImg);});
-  }
-  function openCase(name){
-    curCase=name;var cc=CASES[name];if(!cc)return;
-    lb.style.setProperty('--lc',cc.c);
-    lbT.textContent=cc.t;lbK.textContent=cc.k;lbTech.textContent=cc.tech;
-    document.getElementById('lbDesc').textContent=cc.desc||'';
-    var st=document.getElementById('lbStory');st.innerHTML='';(cc.story||[]).forEach(function(s){var h=document.createElement('div');h.className='h';h.textContent=s[0];var p=document.createElement('p');p.textContent=s[1];st.appendChild(h);st.appendChild(p);});
-    var ul=document.getElementById('lbHigh');ul.innerHTML='';(cc.high||[]).forEach(function(h){var li=document.createElement('li');li.textContent=h;ul.appendChild(li);});
-    var ch=document.getElementById('lbChips');ch.innerHTML='';(cc.chips||[]).forEach(function(c){var s=document.createElement('span');s.textContent=c;ch.appendChild(s);});
-    lbThumbs.innerHTML='';
-    cc.shots.forEach(function(src,idx){var b=document.createElement('button');b.style.backgroundImage='url('+src+')';b.onclick=function(){lbShow(idx);};lbThumbs.appendChild(b);});
-    lbShow(0);lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  }
-  function closeCase(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-  document.querySelectorAll('.mc[data-case]').forEach(function(c){
-    c.addEventListener('click',function(){openCase(c.getAttribute('data-case'));});
-  });
-  lb.querySelectorAll('[data-lb-close]').forEach(function(e){e.addEventListener('click',closeCase);});
-  document.getElementById('lbPrev').onclick=function(){lbShow(curImg-1);};
-  document.getElementById('lbNext').onclick=function(){lbShow(curImg+1);};
-  document.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeCase();if(e.key==='ArrowRight')lbShow(curImg+1);if(e.key==='ArrowLeft')lbShow(curImg-1);});
-  document.getElementById('cmdkBtn').onclick=function(){tin.focus();tin.scrollIntoView({block:'center'});};
-
-  /* ---- boot sequence (cinematic) ---- */
-  var boot=document.getElementById('boot'),bb=document.getElementById('bootBar'),bn=document.getElementById('bootNum');
-  var checksEl=document.getElementById('bootChecks'),bstat=document.getElementById('bstat'),bonline=document.getElementById('bonline');
-  var STAT=['Initialisation…','Lecture identité…','Calibration télémétrie…','Déploiement missions…','Liaison GPS…','Ouverture canal comms…'];
-  var CK=[['IDENTITÉ','identity'],['TÉLÉMÉTRIE','telemetry'],['MISSIONS','missions[5]'],['LIAISON GPS','gps-link'],['CANAL COMMS','comms']];
-  CK.forEach(function(c){var d=document.createElement('div');d.className='ck';d.innerHTML='<span class="led"></span>'+c[0]+' <span style="color:var(--faint);margin-left:6px">'+c[1]+'</span><span class="st">OK ✓</span>';checksEl.appendChild(d);});
-  var cks=checksEl.children;
-  function finishBoot(){if(boot.classList.contains('done'))return;boot.classList.add('done');document.body.classList.add('live');applyLang();applyTheme(th);animate();buildExtras();CMD.help();setTimeout(function(){if(boot.parentNode)boot.remove();},650);}
-  setTimeout(finishBoot,5200); /* failsafe: never trap the page */
-  applyLang();applyTheme(th);tick();
-  if(reduce){bn.textContent='100';bb.style.width='100%';var rg0=document.getElementById('bootRing');if(rg0)rg0.style.strokeDashoffset=0;for(var j=0;j<cks.length;j++)cks[j].classList.add('on');setTimeout(finishBoot,200);}
-  else{
-    var start=null,dur=2200;
-    function run(ts){
-      if(!start)start=ts;var p=Math.min((ts-start)/dur,1);
-      var v=Math.round((1-Math.pow(1-p,2))*100);
-      bn.textContent=v;bb.style.width=v+'%';
-      var rg=document.getElementById('bootRing');if(rg)rg.style.strokeDashoffset=415*(1-p);
-      var lit=Math.floor(p*cks.length+0.001);
-      for(var j=0;j<cks.length;j++)cks[j].classList.toggle('on',j<lit);
-      if(bstat)bstat.textContent=STAT[Math.min(lit,STAT.length-1)];
-      if(p<1)requestAnimationFrame(run);
-      else{for(var k=0;k<cks.length;k++)cks[k].classList.add('on');if(bstat)bstat.textContent='Système prêt';boot.classList.add('online');setTimeout(finishBoot,760);}
-    }
-    requestAnimationFrame(run);
-  }
-})();
-</script>
+<dialog id="galerie" aria-labelledby="gTitre">
+  <div class="gTete"><h2 id="gTitre"></h2><button type="button" id="gFermer" data-i="fermer">Fermer</button></div>
+  <div class="gCorps">
+    <div id="gBande" tabindex="0" role="group" aria-labelledby="gTitre"></div>
+    <div class="gNav"><button type="button" id="gPrec" data-i="prec">Précédent</button><span id="gCompte" aria-live="polite"></span><button type="button" id="gSuiv" data-i="suiv">Suivant</button></div>
+    <div id="gRecit"></div>
+  </div>
+</dialog>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
