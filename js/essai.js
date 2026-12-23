@@ -18,7 +18,7 @@ export function creerEssais(lots, reveiller) {
     for (const c of E.commandes || []) {
       const o = C[c.id] = { c, t: { fr: c.fr, en: c.en } };
       if (c.type === 'choix') {
-        o.e = el('fieldset', {}, o.nom = el('legend'));
+        o.e = el('div', { className: 'choix' }, o.nom = el('span', { className: 'intitule', id: `nom-${p.def.id}-${c.id}` })); o.e.setAttribute('role', 'radiogroup'); o.e.setAttribute('aria-labelledby', o.nom.id); if (c.discret) o.nom.classList.add('vh');   // pas de fieldset : Safari met sa légende seule sur une ligne
         o.opts = c.options.map((x, i) => { const r = el('input', { type: 'radio', name: `${p.def.id}-${c.id}`, value: x.v, checked: x.v === (c.valeur ?? c.options[0].v) }), s = el('span'); r.onchange = () => agir(c.id, x.v); o.e.append(el('label', {}, r, s)); return { x, r, s }; });
       } else if (c.type === 'curseur') {
         o.i = el('input', { type: 'range', min: c.min, max: c.max, step: c.pas ?? 'any' }); o.i.value = c.valeur ?? c.min; o.i.oninput = () => agir(c.id, +o.i.value);
@@ -32,7 +32,7 @@ export function creerEssais(lots, reveiller) {
     const boite = el('section', { className: 'essai' }, titre, dit, barre); boite.dataset.essai = p.def.id; boite.style.setProperty('--teinte', p.def.accent);
     // Message lu à l'écran et par les lecteurs d'écran : k.dire({fr, en}) ; k.regler(id, {fr, en, actif, valeur}) change une commande.
     p.dire = m => { mot = m; dit.textContent = m ? m[lg] : ''; };
-    p.regler = (id, r) => { const o = C[id]; if (r.fr) { o.t = r; o.nom.textContent = r[lg]; } if ('actif' in r) (o.i || o.e).disabled = !r.actif;
+    p.regler = (id, r) => { const o = C[id]; if (r.fr) { o.t = r; o.nom.textContent = r[lg]; } if ('actif' in r) (o.opts ? o.opts.map(q => q.r) : [o.i || o.e]).forEach(x => x.disabled = !r.actif);
       if ('valeur' in r) { if (o.i) o.i.value = r.valeur; else if (o.opts) o.opts.forEach(q => q.r.checked = q.x.v === r.valeur); else o.e.setAttribute('aria-pressed', r.valeur); } };
     const ecrire = () => { titre.textContent = E.titre[lg]; boite.setAttribute('aria-label', E.titre[lg]); dit.textContent = mot ? mot[lg] : ''; for (const o of Object.values(C)) { o.nom.textContent = o.t[lg]; o.opts?.forEach(q => q.s.textContent = q.x[lg]); } };
     p.essai = { boite, ecrire }; ecrire();

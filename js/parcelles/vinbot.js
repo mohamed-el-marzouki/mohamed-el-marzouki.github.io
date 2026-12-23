@@ -29,7 +29,7 @@ export default {
   id: 'vinbot', accent: '#2f7bff',
   etiquettes: [
     { p: [-4, 3.95, -4.15], fr: 'Photo de référence', en: 'Reference photo' },
-    { p: [-1.12, 3.9, ZT + .27], plan: [0, 0, ZT - 1.75], fr: 'Comparaison CLIP', en: 'CLIP matching' },
+    { p: [-1.12, 3.9, ZT + .27], plan: [0, 0, ZT - 1.75], cote: -1, fr: 'Comparaison CLIP', en: 'CLIP matching' },
     { p: [4.2, 4.4, -4.15], fr: 'Alerte Telegram', en: 'Telegram alert' },
   ],
   essai: {

@@ -4,6 +4,8 @@ En ligne : https://mohamed-el-marzouki.github.io/
 
 Site statique, sans étape de build : une maquette en 3D (three.js), en français et en anglais, de jour et de nuit.
 
+Neuf parcelles : huit projets et une libre, qui mène au contact. « Atrium » est un nom d’emprunt.
+
 ## Fichiers
 
 - `index.html` : la page

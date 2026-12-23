@@ -1,4 +1,4 @@
-// La maquette : six parcelles, une caméra de cinéma pilotée par le défilement, l'assemblage des pièces,
+// La maquette : neuf parcelles, une caméra de cinéma pilotée par le défilement, l'assemblage des pièces,
 // deux mondes (la nuit, une galerie ; le jour, un atelier) et le passage plan 2D <-> maquette 3D.
 import * as THREE from '../vendor/three.min.js';
 import { Parcelle, PALETTES, SOL, SOCLE, commun, creerGrain, creerLumieres, creerReflets, creerReleve } from './kit.js';
@@ -8,17 +8,21 @@ import { creerEssais } from './essai.js';
 import { PLANS, cadrage, cadreDe } from './plans.js';
 import focale from './parcelles/focale.js';
 import logareth from './parcelles/logareth.js';
+import atrium from './parcelles/atrium.js';
 import vinbot from './parcelles/vinbot.js';
 import ronin from './parcelles/ronin.js';
 import octave from './parcelles/octave.js';
+import centi from './parcelles/centi.js';
+import bureau from './parcelles/bureau.js';
 import libre from './parcelles/libre.js';
 
 const RAD = Math.PI / 180, { lerp, clamp, smoothstep, smootherstep } = THREE.MathUtils;
-// [définition, nom, colonne, rangée] ; rangée -1 au fond, 1 devant
-const PLAN = [[focale, 'Focale', 0, 1], [logareth, 'Logareth', 0, -1], [vinbot, 'VinBOT', -1, 1], [ronin, 'Rōnin', -1, -1], [octave, 'Octave', 1, 1], [libre, '', 1, -1]];
+// [définition, nom, colonne, rangée] : trois colonnes (-2, 0, 2), trois rangées (2 devant, -2 au fond). La visite serpente : elle monte à gauche, redescend au centre, remonte à droite.
+const PLAN = [[focale, 'Focale', -2, 2], [logareth, 'Logareth', -2, 0], [atrium, 'Atrium', -2, -2], [vinbot, 'VinBOT', 0, -2], [ronin, 'Rōnin', 0, 0], [octave, 'Octave', 0, 2], [centi, 'Centi décode', 2, 2], [bureau, 'Bureau des Énigmes', 2, 0], [libre, '', 2, -2]];
 
 const AU_REPOS = .5;                                              // part du tracé déjà posée sur les parcelles pas encore visitées
 const CLES = ['x', 'y', 'z', 'az', 'el', 'f', 'd', 'b'];          // état de la caméra : cible, direction, focale, distance, rayon éclairé
+const LARGE = 37;                                                 // rayon éclairé quand toute la table est visible
 const VERS_CLE = new THREE.Vector3(), HAUT = new THREE.Vector3(0, 1, 0);
 
 export async function demarrer(o) {
@@ -48,8 +52,8 @@ export async function demarrer(o) {
   const essais = creerEssais(lots, () => sale = true); essais.langue(o.langue);
   const salle = creerSol(lots), atelier = creerAtelier(PLAN.map(p => p[0].accent), new THREE.DataTexture(new Uint8Array(4), 1, 1)); monde.add(salle.sol, salle.table, atelier.group);
 
-  // Plan de situation (2D) : les mêmes six parcelles, vues de dessus
-  $('#situation').innerHTML = PLAN.map(([, , c, r], i) => `<rect data-i="${i}" x="${(c + 1) * 33 + .5}" y="${(r + 1) / 2 * 33 + .5}" width="29" height="29"/>`).join('');
+  // Plan de situation (2D) : les mêmes neuf parcelles, vues de dessus
+  $('#situation').innerHTML = PLAN.map(([, , c, r], i) => `<rect data-i="${i}" x="${(c + 2) / 2 * 33 + .5}" y="${(r + 2) / 2 * 33 + .5}" width="29" height="29"/>`).join('');
   const cases = PLAN.map((_, i) => $(`#situation [data-i="${i}"]`));
 
   let nuit = o.sombre, lg = o.langue, nomLibre = o.libre, P;
@@ -65,7 +69,7 @@ export async function demarrer(o) {
     if (n) { ciel.groundColor.set(P.sol); salle.sol.material.color.set(P.sol); salle.sol.material.roughness = P.rugosite; u.uFond.value.set(P.fond).convertLinearToSRGB(); u.uHalo.value = P.halo; u.uAmb.value = P.ambiance; u.uGrain.value = .28; }
     else salle.uT.uFond.value.set(P.fond);
     salle.sol.visible = n; salle.table.visible = !n;
-    lots.forEach(p => { p.x = p.col * P.pas; p.z = p.ran * P.pas / 2; p.group.position.set(p.x, 0, p.z); p.u.uCentre.value.set(p.x, p.z); salle.u.uLots.value[p.i].set(p.x, p.z, 0); p.changer(P); p.habiller(P); p.peint = false; }); ecrire(); sale = true;
+    lots.forEach(p => { p.x = p.col * P.pas / 2; p.z = p.ran * P.pas / 2; p.group.position.set(p.x, 0, p.z); p.u.uCentre.value.set(p.x, p.z); salle.u.uLots.value[p.i].set(p.x, p.z, 0); p.changer(P); p.habiller(P); p.peint = false; }); ecrire(); sale = true;
   }
 
   // Étapes de la visite, dans l'ordre des sections
@@ -88,7 +92,7 @@ export async function demarrer(o) {
   const cadrer = (e, k0, r = {}) => {
     const p = e.lot, px = p ? p.x : 0, pz = p ? p.z : 0, m = aplat, k = cadrage(k0, nuit, etroit.matches || k0 === e.plans[0]), T = p ? 13.4 : P.pas * 2 + 13.6;
     r.x = lerp(px + k.c[0], px, m); r.y = lerp(k.c[1], 0, m); r.z = lerp(pz + k.c[2], pz, m); r.az = lerp(k.az, 0, m); r.el = lerp(k.el, 89.9, m); r.f = lerp(k.f, 26, m);
-    r.d = lerp(distance(k.l, k.h, k.f), distance(T, p ? 13.4 : P.pas + 13.6, 26), m); r.b = lerp(p ? clamp(k.l * .85, 9.5, 14) : 31, p ? 14 : 31, m); return r;
+    r.d = lerp(distance(k.l, k.h, k.f), distance(T, p ? 13.4 : P.pas * 2 + 13.6, 26), m); r.b = lerp(p ? clamp(k.l * .85, 9.5, 14) : LARGE, p ? 14 : LARGE, m); return r;
   };
   const T1 = {}, T2 = {}, VA = {}, VB = {}, VM = {}, G = {}, C = {}, ECART = {}, melange = (a, b, t, r) => { for (const c of CLES) r[c] = lerp(a[c], b[c], t); return r; };
   const plan = (e, q, r) => {                                 // à l'intérieur d'une section : d'un cadrage au suivant
@@ -129,7 +133,7 @@ export async function demarrer(o) {
     if (aMesurer) { aMesurer = false; mesurer(); }
     const fige = calme.matches, k = l => fige ? 1 : 1 - Math.exp(-l * dt), pret = ts > debut;
     aplat += ((plan2d || !pret ? 1 : 0) - aplat) * k(2.4); if (Math.abs(aplat - (plan2d ? 1 : 0)) < .0005 && pret) aplat = plan2d ? 1 : 0;
-    const basV = etroit.matches ? 50 : H < 501 ? 66 : essais.haut() ? essais.haut() + 34 : 36, basC = etapes[actif].lot?.enMain ? Math.max(basV, bas) : basV; bas = Math.abs(basC - bas) < .5 ? basC : bas + (basC - bas) * k(5);
+    const basV = etroit.matches ? 50 : H < 501 ? 66 : plan2d ? 134 : essais.haut() ? essais.haut() + 58 : 36, basC = etapes[actif].lot?.enMain ? Math.max(basV, bas) : basV; bas = Math.abs(basC - bas) < .5 ? basC : bas + (basC - bas) * k(5);
     // Le défilement donne la position dans le découpage ; un saut (menu, ancre) devient un vol direct au lieu de rejouer tous les plans
     if (pos < 0) pos = cible;
     else if (Math.abs(cible - pos) > .8) { pos = cible; viserCadre(pos, G); for (const c of CLES) ECART[c] = C[c] - G[c]; saut = fige ? 1 : 0; }
@@ -182,7 +186,7 @@ export async function demarrer(o) {
         const [x, y] = p.ecran(plan2d && q.d.plan || q.d.p, cam, L, H), m = q.b.offsetWidth / 2 + 8, g = bord + m, hb = q.b.offsetHeight, T = q === p.titre ? 14 : etroit.matches ? 20 : H < 501 ? 16 : 36, toit = etroit.matches ? 6 : H < 501 ? 60 : 72;
         // une voisine ou l'en-tête gêne : l'étiquette glisse au bout de sa tige, puis la tige change de longueur ; on garde la place trouvée tant qu'elle convient
         const libre = ([t, d]) => { const bx = clamp(x + d * (m - 14), g, L - m), by = y - t; return by - hb >= toit && !places.some(z => Math.abs(z[0] - bx) < z[2] + m - 12 && Math.abs(z[1] - by) < hb + 4) && [bx, by]; };
-        const pl = [...(q.pl ? [q.pl] : []), ...[T, 8, T + hb + 6].flatMap(t => [[t, 0], [t, -.5], [t, .5], [t, -1], [t, 1]])].find(libre);
+        const pl = [...(q.pl ? [q.pl] : []), ...(q.d.cote ? [[T, q.d.cote]] : []), ...[T, 8, T + hb + 6].flatMap(t => [[t, 0], [t, -.5], [t, .5], [t, -1], [t, 1]])].find(libre);
         if (x < g - m * .7 || x > L - 12 || !pl || y > H - (etroit.matches ? 50 : Math.max(bas + 6, 96))) vu = false;
         else { const [bx, by] = libre(pl); places.push([bx, by, m]); if (pl !== q.pl) { q.pl = pl; q.s.style.setProperty('--tige', pl[0] + 'px'); } q.s.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; q.b.style.translate = `${bx - x}px`; }
       }
@@ -203,8 +207,8 @@ export async function demarrer(o) {
     vs.set(C.x, 0, C.z); const va = q(vs.dot(dr)), vb = q(vs.dot(ha)), vc = vs.dot(VERS_CLE); vs.set(0, 0, 0).addScaledVector(dr, va).addScaledVector(ha, vb).addScaledVector(VERS_CLE, vc);
     cle.target.position.copy(vs); cle.position.copy(vs).addScaledVector(VERS_CLE, 60); if (sc.right !== s) { sc.left = sc.bottom = -s; sc.right = sc.top = s; sc.near = 10; sc.far = 120; sc.updateProjectionMatrix(); }
     contre.target.position.copy(vs); contre.position.set(C.x + Math.sin(az + 2.6) * 40, 22, C.z + Math.cos(az + 2.6) * 40);        // liseré froid, toujours derrière la maquette
-    const u = salle.u; u.uPente.value.set(VERS_CLE.x / VERS_CLE.y, VERS_CLE.z / VERS_CLE.y); u.uFondu.value.set(C.x, C.z, lerp(15, 30, smoothstep(C.b, 14, 31)), lerp(32, 66, smoothstep(C.b, 14, 31))); u.uReflet.value = miroir ? P.reflet * (1 - aplat) : 0; u.uPool.value = 1 - .85 * aplat; commun.uPlat.value = aplat;
-    salle.uT.uVise.value.set(C.x, C.z, lerp(13, 26, smoothstep(C.b, 14, 31))); salle.uT.uClair.value = 1 - aplat;
+    const u = salle.u; u.uPente.value.set(VERS_CLE.x / VERS_CLE.y, VERS_CLE.z / VERS_CLE.y); u.uFondu.value.set(C.x, C.z, lerp(15, 30, smoothstep(C.b, 14, LARGE)), lerp(32, 66, smoothstep(C.b, 14, LARGE))); u.uReflet.value = miroir ? P.reflet * (1 - aplat) : 0; u.uPool.value = 1 - .85 * aplat; commun.uPlat.value = aplat;
+    salle.uT.uVise.value.set(C.x, C.z, lerp(13, 26, smoothstep(C.b, 14, LARGE))); salle.uT.uClair.value = 1 - aplat;
     cle.intensity = P.cleI * (1 - (nuit ? .35 : .3) * aplat); contre.intensity = P.contreI * (1 - aplat);
     // une carte de hauteurs par image au plus : la parcelle regardée, ou chacune son tour
     if (compte % 2 || sale) { const p = [...lots].sort((a, b) => (a.releveA || 0) - (b.releveA || 0)).find(p => p.perime && p.vu); if (p) { p.releveA = compte; p.perime = false; monde.updateMatrixWorld(); relever(p); } }

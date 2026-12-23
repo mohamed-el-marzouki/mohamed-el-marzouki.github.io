@@ -6,6 +6,8 @@ import { creerScenette } from './scenette.js';
 const AN0 = 2022, FIN = Math.max(2026, new Date().getFullYear()), ANS = FIN - AN0 + 1, N = ANS * 12, M = 12.6 / N, X0 = -N * M / 2, xM = m => X0 + m * M;     // la règle s'allonge d'un an chaque 1er janvier
 const BASE = 60, SERRE = M / .21;                                              // les --d et --l de la page sont comptés sur 60 mois ; objets dessinés pour 0,21 unité par mois
 const VOIES = [-2.02, -1.01, 0, 1.01], PR = .93, HB = .34, LEVEE = .28, BAS = .15;  // axes des voies, profondeur et hauteur d'un bloc, levée d'un bloc en cours, hauteur relative à venir
+const DEVANT = { soft: 'formateur', formateur: 'atos', atos: 'etna', freelance: 'etna' };          // le bloc qui, une voie plus près du visiteur, peut cacher le nom
+const RETRAIT = { atos: .4, formateur: .55, freelance: .4 };                    // de quoi dégager le début du nom des objets posés devant
 const VOIE = { fixers: 3, atos: 2, formateur: 1, etna: 3, soft: 0, freelance: 2 };
 const ZR = 1.68, PRR = .95, HR = .22, BR = .06, PENTE = Math.atan2(HR - BR, PRR), LR = Math.hypot(PRR, HR - BR);   // la règle : face inclinée vers le visiteur
 const ZAV = 2.68, ZAR = -2.62, HP = 1.86, DUREE = 8, ENCRE = '#17191c', PAPIER = '#f1efe9';
@@ -121,7 +123,7 @@ export async function creer(boite, o) {
     return { i, art, cle: cles[i], d, f: d + l, titre: art.querySelector('h3'), lieu: art.querySelector('h3+p'), quand: art.querySelector('.quand'), voie: VOIE[cles[i]], e: 0, ve: 0, a: 0, va: 0, s: 0 };
   }).sort((a, b) => a.d - b.d);
   const calme = matchMedia('(prefers-reduced-motion: reduce)'), auj = new Date(), CEMOIS = borne((auj.getFullYear() - AN0) * 12 + auj.getMonth(), 0, N - 1);
-  let lg = o.langue, mois = CEMOIS, pos = calme.matches ? CEMOIS : -1, intro = !calme.matches, enVue = false, lecture = false, pas = 0, zoom = null, survol = null, tire = null;
+  let lg = o.langue, intro = !calme.matches, mois = CEMOIS, pos = intro ? -1 : CEMOIS, enVue = false, lecture = false, pas = 0, zoom = null, survol = null, tire = null;
   await Promise.all(['500', '600'].map(g => document.fonts?.load(`${g} 40px "Funnel Display"`))).catch(() => {});
   const nomDate = m => new Intl.DateTimeFormat(lg === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', year: 'numeric' }).format(new Date(AN0, m, 1));
   const societe = p => p.lieu.textContent.replace(/,[^,]*$/, ''), nomBloc = p => p.cle === 'formateur' ? p.titre.textContent : societe(p);
@@ -139,10 +141,10 @@ export async function creer(boite, o) {
   const V = { c: [0, 0, 0], az: 0, el: 34, f: 11, l: 15, h: 6 }, but = { x: 0, y: 0, z: 0, az: 0, el: 34, l: 15, h: 6 };
   let L = 0, H = 0, suivi = false, nette = false, noms, plaque, annees, portique, blocs, prise;
   const cadrer = nuit => {                          // grand écran : toute la règle ; petit écran : en biais, centrée sur la date
-    const bas = nuit ? .2 : 0, x = xM(borne(mois, 0, N) + .5);
-    if (suivi) { const l = borne(L / 62, 6.1, 10.5), m = 6.7 - l * .36; Object.assign(but, { x: borne(x, -m, m), y: .46 - bas, z: 0, az: -27, el: 35, l, h: 5.75 + bas }); }
-    else Object.assign(but, { x: 0, y: .35 - bas, z: 0, az: -7, el: 32, l: 15.5, h: 5.75 + bas });
-    if (zoom) { const z = VOIES[zoom.voie], c = xM((zoom.d + zoom.f) / 2); Object.assign(but, suivi ? { l: but.l * .88, h: but.h * .9, z: z * .3, y: .68 - bas } : { x: borne(c, -1.9, 1.9), y: .52 - bas * .5, z: z * .2, az: -13, el: 32, l: 11.6, h: 5.2 }); }
+    const bas = nuit ? .2 : 0, x = xM(intro ? CEMOIS : mois) + M / 2;              // pendant l'entrée, la caméra attend le portique à l'arrivée
+    if (suivi) { const l = borne(L / 55, 7.5, 11), m = 7.9 - l * .56; Object.assign(but, { x: borne(x, -m, m), y: .58 - bas * .5, z: 0, az: -27, el: 35, l, h: 6.5 }); }
+    else Object.assign(but, { x: 0, y: .35 - bas, z: 0, az: -7, el: 32, l: 15.5, h: 6.3 + bas });
+    if (zoom) { const z = VOIES[zoom.voie], c = xM((zoom.d + zoom.f) / 2); Object.assign(but, suivi ? { l: but.l * .88, h: but.h * .9, z: z * .3, y: .68 - bas } : { x: borne(c, -1.9, 1.9), y: .52 - bas * .5, z: z * .2, az: -13, el: 32, l: 11.6, h: 5.9 }); }
     toile.classList.toggle('pres', !!zoom);
   };
   const viser = k => {
@@ -154,7 +156,8 @@ export async function creer(boite, o) {
     id: 'frise', accent: '#0f9d6b', taille: [13.4, 5.7], socle: .62, peaux: { blanc: 'bois', beton: 'carton' },
     // La nuit, le métal du kit est trop sombre pour de petits objets clairs
     theme(k, nuit) { if (nuit) { const v = doux(k.leve), b = k.mat.beton; b.color.set('#24272c').lerp(GRIS, v); b.metalness = .25 * v; } },
-    vue(l, h, nuit) { L = l; H = h; suivi = l < 620; cadrer(nuit); if (!tire) viser(1); return V; },
+    vue(l, h, nuit) { const s = l < 620; L = l; H = h; if (s !== suivi) { suivi = s; noms.ecrire(); } nette = false; cadrer(nuit); if (!tire) viser(1); return V; },
+    suivre(k, cam) { noms.cadrer(cam); },
     construire(k) {
       const sans = { traits: false }, debout = (f, e) => k.galette(f, e).rotateX(Math.PI / 2), tournePente = [PENTE, 0, 0];
       const surRegle = (x, d, h = 0) => [x, HR - d * Math.sin(PENTE) + h * Math.cos(PENTE), ZR + d * Math.cos(PENTE) + h * Math.sin(PENTE)];
@@ -189,21 +192,32 @@ export async function creer(boite, o) {
       pa.c.fillStyle = ENCRE; pa.c.font = `600 142px ${POLICE}`; pa.c.textBaseline = 'middle'; for (let a = 0; a < ANS; a++) pa.c.fillText(AN0 + a, a * 4096 / ANS + 30, 98); annees = pa;
       const pd = imprimer(800, 184, new THREE.PlaneGeometry(2, .46), plaque); pd.m.position.set(0, .23, .038); plaque.ecrire = m => { const { c } = pd; c.clearRect(0, 0, 800, 184); c.fillStyle = PAPIER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 96px ${POLICE}`; c.fillText(nomDate(m), 400, 98); pd.map.needsUpdate = true; }; plaque.texte = pd;
       // Noms des blocs : un seul maillage, dont les coins suivent les blocs
-      const R = 400, LX = 5.12, HL = .4, gn = new THREE.PlaneGeometry(1, 1), po = new Float32Array(72), uv = new Float32Array(48), idx = [];
-      blocs.forEach((p, i) => idx.push(...[0, 2, 1, 2, 3, 1].map(q => q + i * 4))); gn.setAttribute('position', new THREE.BufferAttribute(po, 3)); gn.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); gn.deleteAttribute('normal'); gn.setIndex(idx);
-      const pn = imprimer(LX * R, HL * R * 6, gn, k.corps); pn.m.frustumCulled = false;
+      const pt = new THREE.Vector3(), R = 400, LX = 5.12, HL = .4, gn = new THREE.PlaneGeometry(1, 1), po = new Float32Array(72), uv = new Float32Array(48), co = new Float32Array(96).fill(1), idx = [];
+      blocs.forEach((p, i) => idx.push(...[0, 2, 1, 2, 3, 1].map(q => q + i * 4))); gn.setAttribute('position', new THREE.BufferAttribute(po, 3)); gn.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); gn.setAttribute('color', new THREE.BufferAttribute(co, 4)); gn.deleteAttribute('normal'); gn.setIndex(idx);
+      const pn = imprimer(LX * R, HL * R * 6, gn, k.corps); pn.m.frustumCulled = false; pn.m.material.vertexColors = true; for (const p of blocs) { p.dedans = true; p.nv = 1; p.devant = blocs.find(q => q.cle === DEVANT[p.cle]); }
       noms = {
         ...pn,
         ecrire() {
           const { c } = pn; c.clearRect(0, 0, LX * R, HL * R * 6); c.fillStyle = ENCRE; c.textBaseline = 'middle';
-          blocs.forEach((p, i) => { const t = nomBloc(p), max = (p.l - .16) * R; let s = 128; c.font = `600 ${s}px ${POLICE}`; if (c.measureText(t).width > max) { s *= max / c.measureText(t).width; c.font = `600 ${s}px ${POLICE}`; } p.lt = c.measureText(t).width / R; c.fillText(t, 0, (i + .54) * HL * R);
+          blocs.forEach((p, i) => { const t = nomBloc(p), max = Math.min(p.l - .24, suivi ? 2.9 : p.cle === 'formateur' ? (p.devant.f - p.d) * M - (p.devant.l + .05) / 2 + 1.24 * SERRE - .145 : 9) * R;   // sur grand écran, le nom s'arrête au téléphone posé devant
+            let s = suivi ? 114 : 128; c.font = `600 ${s}px ${POLICE}`; if (c.measureText(t).width > max) { s *= max / c.measureText(t).width; c.font = `600 ${s}px ${POLICE}`; } p.lt = c.measureText(t).width / R; c.fillText(t, 0, (i + .54) * HL * R);
             const u = p.lt / LX, v = 1 - i / 6; uv.set([0, v, u, v, 0, v - 1 / 6, u, v - 1 / 6], i * 8); });
           gn.attributes.uv.needsUpdate = true; pn.map.needsUpdate = true;
         },
         suivre() {
-          blocs.forEach((p, i) => { const a = p.g.position.x - p.l / 2 + .12, x = suivi ? borne(V.c[0] - p.lt / 2, a, a + p.l - .24 - p.lt) : a, y = p.haut + .012, z = p.g.position.z + PR / 2 - .22;
+          blocs.forEach((p, i) => { const q = p.devant, a = xM(p.cle === 'freelance' ? q.f : p.d) + ((suivi || p.cle === 'freelance') && RETRAIT[p.cle] || .145), b = p.cle === 'formateur' ? xM((q.d + q.f) / 2) + 1.4 * SERRE : xM(p.f) - .145 - (p.cle === 'atos' ? (p.f - q.d) * M * borne(q.a) : 0), x = suivi ? borne(V.c[0] - p.lt / 2, a, Math.max(a, b - p.lt)) : a, y = p.haut + .012, z = p.g.position.z + PR / 2 - .22;
             for (let q = 0; q < 4; q++) { const j = i * 12 + q * 3; po[j] = x + (q % 2) * p.lt; po[j + 1] = y; po[j + 2] = z + (q < 2 ? -HL / 2 : HL / 2); } });
           gn.attributes.position.needsUpdate = true;
+        },
+        // Un nom qui déborderait du cadre, ou que masque un bloc levé devant lui, s'efface : la fiche le donne déjà
+        cadrer(cam) {
+          const mx = (zoom && !suivi ? .05 : .01) * L;
+          blocs.forEach((p, i) => { const q = p.devant; p.dedans = !(q && q.cle !== 'etna' && q.a - p.a > .5) && [0, 1, 2, 3].every(q => { pt.fromArray(po, i * 12 + q * 3).project(cam); const x = (pt.x + 1) / 2 * L, y = (1 - pt.y) / 2; return x > mx && x < L - mx && y > .01 && y < .95; }); });
+        },
+        // Fondu, une image à la fois ; vrai tant qu'il reste à faire
+        fondre(dt) {
+          let b = false; blocs.forEach((p, i) => { const c = p.dedans ? 1 : 0; if (p.nv === c) return; p.nv = Math.abs(c - p.nv) <= dt * 6 ? c : p.nv + Math.sign(c - p.nv) * dt * 6; for (let q = 0; q < 4; q++) co[i * 16 + q * 4 + 3] = p.nv; b = true; });
+          if (b) gn.attributes.color.needsUpdate = true; return b;
         },
       };
       noms.ecrire(); let ecrit = null;
@@ -212,8 +226,8 @@ export async function creer(boite, o) {
       return {
         maj(t, dt) {
           const fixe = calme.matches; let bouge = !nette;
-          if (intro) { if (enVue && k.leve > .62) { pas += dt / 3; pos = -1 + (CEMOIS + 1) * doux(pas); if (pas >= 1) { intro = false; pos = CEMOIS; } } bouge = true; if (!enVue && k.leve >= 1) bouge = !nette; }
-          else if (lecture && !fixe) { pos = Math.min(CEMOIS, pos + dt * (CEMOIS + 1) / DUREE); bouge = true; const m = Math.round(pos); if (m !== mois) { mois = m; ecrire(); } if (pos >= CEMOIS) lire(false); }
+          if (intro) { if (enVue && k.leve > .62) { pas += dt / 3; pos = -1 + (CEMOIS + 1) * doux(pas); if (pas >= 1) { intro = false; pos = CEMOIS; } const m = Math.max(0, Math.round(pos)); if (m !== mois) { mois = m; ecrire(false); } } bouge = true; if (!enVue && k.leve >= 1) bouge = !nette; }
+          else if (lecture && !fixe) { pos = Math.min(CEMOIS, pos + dt * (CEMOIS + 1) / DUREE); bouge = true; const m = Math.round(pos); if (m !== mois) { mois = m; cadrer(s.nuit); ecrire(); } if (pos >= CEMOIS) lire(false); }
           else if (pos !== mois) { const e = mois - pos; pos = fixe || Math.abs(e) < .01 ? mois : pos + e * (1 - Math.exp(-(tire ? 22 : 7) * dt)); bouge = true; }
           const m = Math.round(pos);
           for (const p of blocs) {
@@ -227,6 +241,7 @@ export async function creer(boite, o) {
           const x = xM(borne(pos, 0, N - 1) + .5); portique.position.x = x; plaque.position.x = 1.08 - 2.16 * doux(x + 4.6);
           const mm = borne(m, 0, N - 1); if (ecrit !== mm + lg) { ecrit = mm + lg; plaque.ecrire(mm); }
           if (!(tire?.prise && suivi) && viser(fixe ? 1 : 1 - Math.exp(-(tire ? 12 : 4.5) * dt))) bouge = true;
+          if (noms.fondre(fixe ? 1 : dt)) bouge = true;
           if (bouge) { noms.suivre(); const v = doux((k.leve - .75) / .25); for (const q of [annees, noms, plaque.texte]) q.m.material.opacity = v; annees.m.visible = noms.m.visible = plaque.texte.m.visible = v > .01; }
           nette = k.leve >= 1; return bouge;
         },
@@ -243,7 +258,7 @@ export async function creer(boite, o) {
     const m = MOTS[lg], l = actifs(mois), d = nomDate(mois); date.textContent = d; regle.value = mois; regle.setAttribute('aria-valuetext', d); regle.style.setProperty('--p', mois / (N - 1));
     const cle = lg + l.map(p => p.i).join(); if (cle === dernier) return; dernier = cle;
     const foyer = fiche.contains(document.activeElement) ? document.activeElement.dataset.p : null;
-    fiche.replaceChildren(...l.length ? l.map(p => { const b = el('button', { type: 'button', onclick: () => choisir(p) }, el('b', { textContent: p.titre.textContent }), el('span', { textContent: societe(p) }), el('span', { textContent: p.quand.textContent })); b.dataset.p = p.i; return el('li', {}, b); }) : [el('li', { className: 'frVide', textContent: m.vide })]);
+    fiche.classList.toggle('serre', l.length > 2); fiche.replaceChildren(...l.length ? l.map(p => { const b = el('button', { type: 'button', onclick: () => choisir(p) }, el('b', { textContent: p.titre.textContent }), el('span', { textContent: societe(p) }), el('span', { textContent: p.quand.textContent })); b.dataset.p = p.i; return el('li', {}, b); }) : [el('li', { className: 'frVide', textContent: m.vide })]);
     if (foyer !== null) (fiche.querySelector(`[data-p="${foyer}"]`) || regle).focus({ preventScroll: true });
     P.forEach(p => { const a = l.includes(p); p.art.classList.toggle('actuel', a); a ? p.bouton.setAttribute('aria-current', 'true') : p.bouton.removeAttribute('aria-current'); });
     clearTimeout(attente); if (dire) attente = setTimeout(() => annonce.textContent = l.length ? dires(l) : m.vide, 700);
@@ -256,10 +271,12 @@ export async function creer(boite, o) {
     if (v === lecture) return; lecture = v; clearInterval(minuteur); bLire.textContent = v ? MOTS[lg].pause : MOTS[lg].lire; bLire.classList.toggle('joue', v); if (!v) { mois = borne(Math.round(pos), 0, N - 1); return; }
     zoom = null; if (mois >= CEMOIS) { mois = 0; if (calme.matches) pos = 0; } if (!calme.matches) pos = mois;
     // Mouvement réduit : on passe d'un début de période au suivant, sans animation
-    if (calme.matches) minuteur = setInterval(() => { const n = [...P.map(p => p.d), CEMOIS].find(d => d > mois); mois = pos = n ?? CEMOIS; ecrire(); s.reveiller(); if (mois >= CEMOIS) lire(false); }, 1300);
+    if (calme.matches) minuteur = setInterval(() => { const n = [...P.map(p => p.d), CEMOIS].find(d => d > mois); mois = pos = n ?? CEMOIS; cadrer(s.nuit); ecrire(); s.reveiller(); if (mois >= CEMOIS) lire(false); }, 1300);
     cadrer(s.nuit); ecrire(); s.reveiller();
   }
   bLire.onclick = () => { agir(); lire(!lecture); }; bAuj.onclick = () => aller(CEMOIS); regle.oninput = () => aller(+regle.value);
+  fiche.addEventListener('mousedown', () => { if (intro) { agir(); cadrer(s.nuit); s.reveiller(); } });      // sinon la fiche changerait entre l'appui et le clic
+  barre.addEventListener('focusin', () => { if (intro) aller(CEMOIS); });            // au clavier, l'entrée s'arrête : un curseur qui bouge seul serait relu sans cesse
 
   /* Dans la 3D : toucher un bloc, toucher la règle, tirer le portique */
   const cibles = blocs.flatMap(p => p.cibles), viserBloc = r => { return r.sur(cibles.filter(m => m.parent.visible))?.object.userData.p || null; };
@@ -283,7 +300,8 @@ export async function creer(boite, o) {
 
   // Les intitulés deviennent des boutons ; la traduction suit parce que data-i passe sur le bouton
   for (const p of P) { const b = el('button', { type: 'button', innerHTML: p.titre.innerHTML, onclick: () => { choisir(p); const r = toile.getBoundingClientRect(); if (r.top < 40 || r.bottom > innerHeight) boite.scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth', block: 'start' }); } }); b.dataset.i = p.titre.dataset.i; delete p.titre.dataset.i; p.titre.replaceChildren(b); p.bouton = b; }
-  new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { enVue = true; s.reveiller(); } }, { threshold: .4 }).observe(toile);
+  // La date ne repart de 2022 qu'au moment où l'entrée se joue : qui arrive par le bas lit d'abord la période en cours
+  new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { if (intro && !enVue) { mois = 0; ecrire(false); } enVue = true; s.reveiller(); } }, { threshold: .4 }).observe(toile);
 
   const langue = l => { lg = l; const m = MOTS[l]; boite.setAttribute('aria-label', m.scene); nom.textContent = m.titre; bAuj.textContent = m.auj; bLire.textContent = lecture ? m.pause : m.lire; noms.ecrire(); nette = false; ecrire(false); s.reveiller(); };
   langue(lg); montrer(true);

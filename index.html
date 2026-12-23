@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://mohamed-el-marzouki.github.io/assets/partage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ses projets en maquettes d'architecte : un appareil photo, une arène, un convoyeur, une montagne, un piano et une grue.">
+<meta property="og:image:alt" content="Ses projets en maquettes d'architecte : un appareil photo, une arène, des tubes entre des pupitres, un convoyeur, une montagne, un piano, un mur de cubes, un immeuble en coupe et une grue.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e3e5e1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
@@ -22,6 +22,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10z' fill='%230c8f63'/%3E%3Cpath d='M16 3 29 10 16 17 3 10z' fill='%23fff'/%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10zM3 10l13 7 13-7M16 17v12' fill='none' stroke='%2317191c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/polices/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/polices/funnel-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/textes.js" fetchpriority="low">
+<link rel="modulepreload" href="js/scene.js" fetchpriority="low">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/frise.css">
 <link rel="stylesheet" href="css/palets.css">
@@ -45,11 +48,11 @@
   </div>
 </header>
 
-<div id="scene" aria-hidden="true"><canvas id="toile"></canvas><div id="etiquettes"></div></div>
+<div id="scene" aria-hidden="true"><div id="attente"><svg class="jour" viewBox="0 0 40.6 40.6"><rect x="0.8" y="0.8" width="12" height="12"/><rect x="14.3" y="0.8" width="12" height="12"/><rect x="27.8" y="0.8" width="12" height="12"/><rect x="0.8" y="14.3" width="12" height="12"/><rect x="14.3" y="14.3" width="12" height="12"/><rect x="27.8" y="14.3" width="12" height="12"/><rect x="0.8" y="27.8" width="12" height="12"/><rect x="14.3" y="27.8" width="12" height="12"/><rect x="27.8" y="27.8" width="12" height="12"/></svg><svg class="nuit" viewBox="0 0 46.6 46.6"><rect x="0.8" y="0.8" width="12" height="12"/><rect x="17.3" y="0.8" width="12" height="12"/><rect x="33.8" y="0.8" width="12" height="12"/><rect x="0.8" y="17.3" width="12" height="12"/><rect x="17.3" y="17.3" width="12" height="12"/><rect x="33.8" y="17.3" width="12" height="12"/><rect x="0.8" y="33.8" width="12" height="12"/><rect x="17.3" y="33.8" width="12" height="12"/><rect x="33.8" y="33.8" width="12" height="12"/></svg></div><canvas id="toile"></canvas><div id="etiquettes"></div></div>
 
 <aside id="reperes" aria-label="Vue de la maquette">
   <button id="pause" type="button"><i></i><span></span></button>
-  <svg id="situation" viewBox="0 0 96 64" aria-hidden="true"></svg>
+  <svg id="situation" viewBox="0 0 96 96" aria-hidden="true"></svg>
   <fieldset id="vue">
     <legend class="vh" data-i="vueTitre">Affichage de la maquette</legend>
     <label><input type="radio" name="vue" value="plan"><span data-i="vPlan">Plan 2D</span></label>
@@ -75,7 +78,7 @@
     <h2>Focale</h2>
     <p class="genre" data-i="focaleG">Place de marché avec paiement en séquestre. En développement.</p>
     <p data-i="focaleD">Photographes, vidéastes, pilotes de drone, monteurs, ingénieurs du son : le client réserve une prestation à prix fixe et paie à la réservation. L’argent reste bloqué, et le pro est payé quand le client valide la livraison.</p>
-    <ul data-i="focaleP"><li>Séquestre : payé, bloqué, livré, libéré</li><li>10 microservices, une base Postgres chacun</li><li>Événements RabbitMQ et outbox idempotente</li><li>380 fichiers de tests : unitaires, e2e, Playwright</li></ul>
+    <ul data-i="focaleP"><li>Séquestre : payé, bloqué, livré, libéré</li><li>10 microservices, une base Postgres chacun</li><li>Événements RabbitMQ : outbox et consommateurs idempotents</li><li>380 fichiers de tests : unitaires, e2e, Playwright</li></ul>
     <p class="stack">Next.js 16, React 19, NestJS 11, PostgreSQL 17, RabbitMQ, Redis, APISIX</p>
     <button class="ecrans" type="button" data-projet="focale"></button>
   </div>
@@ -84,10 +87,19 @@
   <div class="txt">
     <h2>Logareth</h2>
     <p class="genre" data-i="logarethG">Plateforme SaaS pour l’eSport, multi-tenant</p>
-    <p data-i="logarethD">Structures, joueurs, prestataires et spectateurs de l’eSport réunis au même endroit : équipes, événements, fil social et place de marché, sur des microservices isolés par structure.</p>
+    <p data-i="logarethD">Structures, joueurs, prestataires et spectateurs de l’eSport réunis au même endroit : équipes, événements, fil social et place de marché, sur des microservices où les données de chaque structure sont isolées.</p>
     <ul data-i="logarethP"><li>Isolation des données par structure</li><li>Rôles et droits générés pour chaque structure</li><li>Passerelle APISIX en forward-auth</li><li>Fil social et place de marché de prestations</li></ul>
     <p class="stack">Next.js 15, React 19, NestJS 11, TypeORM, PostgreSQL 17, APISIX, Docker</p>
     <button class="ecrans" type="button" data-projet="logareth"></button>
+  </div>
+</section>
+<section class="s3d projet" id="atrium" data-lot="atrium">
+  <div class="txt">
+    <h2>Atrium</h2>
+    <p class="genre" data-i="atriumG">Plateforme de gestion pour une entreprise, réalisée en équipe. Nom modifié.</p>
+    <p data-i="atriumD">Projets, agenda, comptes rendus d’activité et formulaires au même endroit, au lieu d’un outil pour chaque besoin. Chaque fonction est un service à part, et l’utilisateur ne voit qu’une seule application.</p>
+    <ul data-i="atriumP"><li>Une dizaine de microservices NestJS derrière une passerelle APISIX</li><li>Modèles de formulaires et étapes de suivi</li><li>Agenda, organigramme, comptes rendus d’activité, rapports</li><li>Conteneurs Docker et intégration continue pour chaque service</li></ul>
+    <p class="stack">Next.js, NestJS, PostgreSQL, TypeORM, APISIX, Docker</p>
   </div>
 </section>
 <section class="s3d projet" id="vinbot" data-lot="vinbot">
@@ -104,8 +116,8 @@
   <div class="txt">
     <h2>Rōnin</h2>
     <p class="genre" data-i="roninG">Application mobile, carnet de route moto. En ligne.</p>
-    <p data-i="roninD">Chaque sortie est enregistrée en GPS, avec cartes hors ligne et statistiques de roulage. Le carnet d’entretien prévient au bon kilométrage.</p>
-    <ul data-i="roninP"><li>Enregistrement GPS en temps réel</li><li>Cartes hors ligne</li><li>Statistiques : vitesse, inclinaison</li><li>Carnet d’entretien de la moto</li></ul>
+    <p data-i="roninD">Le motard enregistre ses sorties, suit ses statistiques et sait quand faire réviser sa moto.</p>
+    <ul data-i="roninP"><li>Enregistrement GPS en temps réel</li><li>Cartes hors ligne</li><li>Statistiques : vitesse, inclinaison</li><li>Carnet d’entretien, avec rappel au bon kilométrage</li></ul>
     <p class="stack">Flutter, Dart, NestJS, PostgreSQL</p>
     <button class="ecrans" type="button" data-projet="ronin"></button>
   </div>
@@ -114,10 +126,30 @@
   <div class="txt">
     <h2>Octave</h2>
     <p class="genre" data-i="octaveG">Application web pour apprendre le piano. En ligne.</p>
-    <p data-i="octaveD">On branche un clavier MIDI, les notes défilent, et l’application analyse en direct la justesse, le tempo et le rythme. Avec une progression gamifiée et une bibliothèque de morceaux.</p>
-    <ul data-i="octaveP"><li>Lecture du clavier par l’API Web MIDI</li><li>Retour en temps réel sur la justesse et le tempo</li><li>Progression gamifiée</li><li>Bibliothèque de morceaux</li></ul>
+    <p data-i="octaveD">On branche un clavier MIDI, on joue les notes qui défilent, et l’application dit en direct ce qui est juste.</p>
+    <ul data-i="octaveP"><li>Lecture du clavier par l’API Web MIDI</li><li>Retour en temps réel sur la justesse, le tempo et le rythme</li><li>Progression gamifiée</li><li>Bibliothèque de morceaux</li></ul>
     <p class="stack">Next.js, Web MIDI, NestJS, PostgreSQL</p>
     <button class="ecrans" type="button" data-projet="octave"></button>
+  </div>
+</section>
+<section class="s3d projet" id="centi" data-lot="centi">
+  <div class="txt">
+    <h2>Centi décode</h2>
+    <p class="genre" data-i="centiG">Chaîne de vidéos courtes et jeu en direct, entièrement en code. En cours.</p>
+    <p data-i="centiD">Un petit robot explique l’argent, les marques, la tech et les objets du quotidien. Chaque épisode part d’un script : le code dessine les images, fait lire le texte par une voix de synthèse locale, pose les sous-titres et rend la vidéo.</p>
+    <ul data-i="centiP"><li>Plus de 150 vidéos produites</li><li>Voix générée en local, puis réécoutée par Whisper phrase par phrase</li><li>Décors en 3D avec Three.js</li><li>« Le Mur » : un jeu où le chat TikTok devine le logo caché</li></ul>
+    <p class="stack">TypeScript, React, Remotion, Three.js, Python, Bun</p>
+    <button class="ecrans" type="button" data-projet="centi"></button>
+  </div>
+</section>
+<section class="s3d projet" id="bureau" data-lot="bureau">
+  <div class="txt">
+    <h2>Le Bureau des Énigmes</h2>
+    <p class="genre" data-i="bureauG">Énigmes policières en vidéos courtes, dessinées en code. En cours.</p>
+    <p data-i="bureauD">Un immeuble vu en coupe, quatre témoins, un seul ment. L’indice est à l’écran, jamais dit à voix haute : au spectateur de le trouver avant la solution. Même moteur vidéo que Centi décode.</p>
+    <ul data-i="bureauP"><li>Une centaine d’énigmes produites</li><li>Décors, voix et sous-titres assemblés par le code</li><li>Contrôle automatique : l’indice n’est jamais prononcé avant la solution</li><li>Chaque énigme est résolue à l’aveugle avant d’être produite</li></ul>
+    <p class="stack">TypeScript, React, Remotion, Python</p>
+    <button class="ecrans" type="button" data-projet="bureau"></button>
   </div>
 </section>
 </div>
@@ -130,14 +162,14 @@
   <div class="planning">
     <div class="annees" aria-hidden="true"><i></i><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
     <article style="--d:75%;--l:25%" class="encours"><div><h3 data-i="e1">Développeur full-stack</h3><p>Freelance, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q1">Depuis octobre 2025</p><p class="quoi" data-i="x1">Applications web et mobiles pour des clients variés, de l’architecture à la mise en production. React, Next.js, NestJS, Flutter.</p></article>
-    <article style="--d:65%;--l:11.7%"><div><h3 data-i="e2">Lead developer</h3><p>Soft Process, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q2">Avril à octobre 2025</p><p class="quoi" data-i="x2">Pilotage technique d’une solution TypeScript : architecture, revue de code, performance et sécurité. NestJS, PostgreSQL, Docker.</p></article>
+    <article style="--d:65%;--l:11.7%"><div><h3 data-i="e2">Lead developer</h3><p>Soft Process, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q2">Avril à octobre 2025</p><p class="quoi" data-i="x2">Encadrement d’équipe et solution TypeScript livrée de bout en bout : architecture, revue de code, performance et sécurité. Next.js, NestJS, PostgreSQL, Docker, GitLab CI.</p></article>
     <article style="--d:23.3%;--l:56.7%"><div><h3 data-i="e3">Formateur web et mobile</h3><p data-i="o3">Freelance, Île-de-France</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q3">Mars 2023 à décembre 2025</p><p class="quoi" data-i="x3">Encadrement d’étudiants : sessions pratiques, revues de code, accompagnement vers l’autonomie.</p></article>
-    <article style="--d:21.7%;--l:46.7%"><div><h3 data-i="e4">Ingénieur logiciel mobile</h3><p data-i="o4">Atos puis Eviden, Cergy</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q4">Février 2023 à mai 2025</p><p class="quoi" data-i="x4">Messagerie sécurisée en Flutter et Kotlin, plugins Java, intégration backend.</p></article>
+    <article style="--d:21.7%;--l:46.7%"><div><h3 data-i="e4">Ingénieur logiciel mobile</h3><p data-i="o4">Atos puis Eviden, Cergy</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q4">Février 2023 à mai 2025</p><p class="quoi" data-i="x4">Messagerie sécurisée de la Hoox Security Platform : Flutter et Kotlin, plugins Java, intégration backend, tests et intégration continue.</p></article>
     <article style="--d:3.3%;--l:18.4%"><div><h3 data-i="e5">Développeur full-stack</h3><p>Fixers, Paris</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q5">Mars 2022 à janvier 2023</p><p class="quoi" data-i="x5">Back-office Laravel et MySQL, chatbot, fonctions analytiques.</p></article>
     <article style="--d:60%;--l:20%" class="etude"><div><h3 data-i="e6">Master, architecte de système d’information</h3><p>ETNA</p></div><div class="ligne"><b></b></div><p class="quand" data-i="q6">Diplôme obtenu en 2025</p><p class="quoi" data-i="x6">Spécialisation cloud et microservices, titre RNCP de niveau 7.</p></article>
   </div>
   <div class="avis">
-    <blockquote><p data-i="a1">« Autonome et rigoureux : il a pris l’archi en main et livré une app stable, dans les temps. »</p><footer>Lead tech, Soft Process</footer></blockquote>
+    <blockquote><p data-i="a1">« Autonome et rigoureux : il a pris l’archi en main et livré une app stable, dans les temps. »</p><footer data-i="a1f">Lead tech, Soft Process</footer></blockquote>
     <blockquote><p data-i="a2">« Très à l’aise du back au mobile : sur l’app de messagerie sécurisée, du natif solide livré proprement. »</p><footer>Manager, Eviden / Atos</footer></blockquote>
   </div>
 </section>
@@ -156,7 +188,7 @@
 <section class="s3d contact" id="contact" data-lot="libre" data-tot>
   <div class="txt">
     <h2>Contact</h2>
-    <p class="chapo" data-i="contactP"><span class="si3d">La sixième parcelle est libre. </span>Écrivez-moi ou appelez-moi pour un poste en CDI ou une mission en freelance.</p>
+    <p class="chapo" data-i="contactP"><span class="si3d">La neuvième parcelle est libre. </span>Écrivez-moi ou appelez-moi pour un poste en CDI ou une mission en freelance.</p>
     <ul class="canaux">
       <li><a href="mailto:mohamedelmparis@gmail.com">mohamedelmparis@gmail.com</a></li>
       <li><a href="tel:+33767657165">+33&nbsp;7&nbsp;67&nbsp;65&nbsp;71&nbsp;65</a></li>

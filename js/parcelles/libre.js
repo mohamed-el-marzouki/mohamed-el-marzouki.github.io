@@ -31,7 +31,7 @@ export default {
   etiquettes: [],
   essai: {
     titre: { fr: 'Et vous, que voulez-vous construire\u00a0?', en: 'And you, what do you want to build?' },
-    commandes: [{ id: 'type', type: 'choix', fr: 'Construire', en: 'Build', valeur: '', options: [
+    commandes: [{ id: 'type', type: 'choix', discret: true, fr: 'Construire', en: 'Build', valeur: '', options: [
       { v: 'web', fr: 'Site ou application web', en: 'Site or web app' }, { v: 'mobile', fr: 'Application mobile', en: 'Mobile app' }, { v: 'api', fr: 'API et DevOps', en: 'API and DevOps' }] }],
     cadre: { c: [.3, 3.35, 0], az: 20, el: 14, f: 24, l: 13.4, h: 11.6 },
   },

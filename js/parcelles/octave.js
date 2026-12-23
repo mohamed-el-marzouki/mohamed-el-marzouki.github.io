@@ -39,7 +39,7 @@ const tactile = matchMedia('(hover:none)').matches, midi = !tactile && !!navigat
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Cadre de manipulation : le nom reste au-dessus du panneau. La nuit, il est sur la face avant du caisson, donc plus bas ; au téléphone, le panneau est ailleurs.
-let socle = null; const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
+let socle = null, serre = 0; const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
 
 export default {
   id: 'octave', accent: '#8455e0',
@@ -50,7 +50,7 @@ export default {
   ],
   essai: {
     titre: { fr: 'Jouez sur les touches du piano', en: 'Play the piano keys' },
-    get cadre() { const [y, h] = etroit.matches ? [1.45, 10] : socle?.visible ? [.1, 11.9] : [1, 10.5]; return { c: [.3, y, -.15], az: -20, el: 37, f: 26, l: 13.4, h }; },
+    get cadre() { const [y, h] = etroit.matches ? [1.45, 10] : socle?.visible ? [.1, 11.9] : [1, 10.5]; const m = (a, b) => a + (b - a) * serre; return { c: [m(.3, -.55), m(y, 1), m(-.15, 1.7)], az: m(-20, -4), el: m(37, 44), f: 26, l: m(13.4, 7.7), h: m(h, 5) }; },   // au téléphone, pendant l'exercice, le clavier remplit la largeur
     commandes: [
       { id: 'air', type: 'choix', fr: 'Air', en: 'Tune', options: [{ v: 'elise', fr: 'Lettre à Élise', en: 'Für Elise' }, { v: 'turque', fr: 'Marche turque', en: 'Turkish March' }] },
       { id: 'ecouter', type: 'bouton', fr: 'Écouter', en: 'Listen' },
@@ -194,11 +194,12 @@ export default {
         for (let v = 0; v < 2; v++) { const d = ir.getChannelData(v); let p = 0; for (let i = 0; i < n; i++) d[i] = p += (((Math.random() * 2 - 1) * (1 - i / n) ** 3.2) - p) * .35; }   // l'écho d'une petite salle
         salle.buffer = ir; part.gain.value = .16; sortie = audio.createGain(); sortie.connect(c).connect(audio.destination); sortie.connect(salle).connect(part).connect(c);
       }
-      sortie.gain.value = .3; audio.resume();
+      sortie.gain.value = .17; audio.resume();
     };
     const corde = (f, fort, tenue, t = audio.currentTime) => {
       const o = audio.createOscillator(), p = audio.createBiquadFilter(), g = audio.createGain();
-      o.setPeriodicWave(onde); o.frequency.value = f; tenue *= Math.min(1.5, (440 / f) ** .4);   // les graves résonnent plus longtemps p.frequency.setValueAtTime(Math.min(9000, f * 9), t); p.frequency.setTargetAtTime(f * 2.2, t, .35);
+      o.setPeriodicWave(onde); o.frequency.value = f; tenue *= Math.min(1.5, (440 / f) ** .4);   // les graves résonnent plus longtemps
+      p.frequency.setValueAtTime(Math.min(9000, f * 9), t); p.frequency.setTargetAtTime(f * 2.2, t, .35);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(fort, t + .006); g.gain.setTargetAtTime(0, t + .006, tenue);
       o.connect(p).connect(g).connect(sortie); o.start(t); o.stop(t + tenue * 7); return { o, g };
     };
@@ -299,6 +300,7 @@ export default {
 
     return {
       maj(t, dt) {
+        serre += ((enJeu && etroit.matches ? 1 : 0) - serre) * (1 - Math.exp(-3.5 * dt));
         const l = document.documentElement.lang === 'en' ? 'en' : 'fr'; if (l !== lg) { lg = l; ecrireEcran(); if (tactile) ecrirePastilles(); }
         if (pastilles.m.visible !== k.enMain) { pastilles.m.visible = !!k.enMain; ecrireEcran(); }
         if (!k.enMain) return demo(t);

@@ -10,9 +10,12 @@ import { TECHNOS } from './textes.js';
 const PROJETS = [
   { id: 'focale', nom: 'Focale', accent: '#ff6a2b', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'Redis', 'APISIX'] },
   { id: 'logareth', nom: 'Logareth', accent: '#12b76a', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'APISIX', 'Docker'] },
+  { id: 'atrium', nom: 'Atrium', accent: '#c2388f', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'APISIX', 'Docker'] },
   { id: 'vinbot', nom: 'VinBOT', accent: '#2f7bff', stack: ['NestJS', 'PostgreSQL', 'Redis', 'APISIX'] },
   { id: 'ronin', nom: 'Rōnin', accent: '#f0a500', stack: ['Flutter', 'NestJS', 'PostgreSQL'] },
   { id: 'octave', nom: 'Octave', accent: '#8455e0', stack: ['Next.js', 'NestJS', 'PostgreSQL'] },
+  { id: 'centi', nom: 'Centi décode', accent: '#0fa3b8', stack: ['TypeScript', 'React', 'Python'] },
+  { id: 'bureau', nom: 'Bureau des Énigmes', accent: '#d62f4c', stack: ['TypeScript', 'React', 'Python'] },
 ];
 const MOTS = {
   fr: { legende: 'Projet', question: n => `Quelles technos sont citées pour ${n} ?`, debut: (s, n) => (s ? 'Touchez un palet pour le poser sur le socle ' : 'Cliquez sur un palet, ou faites-le glisser jusqu’au socle ') + (/^[aeiou]/i.test(n) ? 'd’' : 'de ') + n + '.', sur: (a, b) => `${a} sur ${b}`,
@@ -96,7 +99,7 @@ export async function creer(boite, o) {
 async function monter(boite, { sombre, langue, choisi, poses = [] }) {
   await Promise.all(['Aé', 'ō'].map(t => document.fonts.load('600 40px "Funnel Display"', t))).catch(() => {});
   const haut = boite.parentElement.clientWidth < 640, G = plan(haut), doigt = matchMedia('(hover:none)').matches;
-  let lg = langue, projet = PROJETS.find(p => p.id === choisi) || PROJETS[4], places = G.cases(projet.stack.length), S = null, nuit = sombre;
+  let lg = langue, projet = PROJETS.find(p => p.id === choisi) || PROJETS.find(p => p.id === 'octave'), places = G.cases(projet.stack.length), S = null, nuit = sombre;
 
   // ---------- HTML
   const el = (nom, props = {}, ...enfants) => { const e = Object.assign(document.createElement(nom), props); e.append(...enfants); return e; };

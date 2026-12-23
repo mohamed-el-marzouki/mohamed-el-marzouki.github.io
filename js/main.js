@@ -46,7 +46,7 @@ const compter = () => { rang = Math.round(bande.scrollLeft / (bande.clientWidth 
 $$('.ecrans').forEach(b => b.onclick = () => {
   const g = GALERIES[b.dataset.projet], n = langue === 'fr' ? 1 : 2;
   $('#gTitre').textContent = g.nom;
-  bande.innerHTML = g.vues.map(v => `<figure><a href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-label="${MOTS[langue].agrandir}${v[n]}"><img src="assets/ecrans/${v[0]}.webp" alt=""></a><figcaption>${v[n]}</figcaption></figure>`).join('');
+  bande.innerHTML = g.vues.map(v => `<figure><a href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-label="${MOTS[langue].agrandir}${v[n]}"><img src="assets/ecrans/${v[0]}.webp" alt=""></a><figcaption>${v[n]}<a class="loupe" href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">${MOTS[langue].loupe}</a></figcaption></figure>`).join('');
   $('#gRecit').innerHTML = (g.recit?.[langue] || []).map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('');
   gal.showModal(); gal.scrollTop = 0; bande.scrollLeft = 0; compter();
 });
@@ -76,10 +76,16 @@ racine.classList.add('pret');
 // Une scène qui apparaît change la hauteur de la page : la section demandée (menu, lien) reste visée jusqu'au premier geste du visiteur.
 // Au rechargement ou au retour, le navigateur remet lui-même le visiteur où il était.
 let visee = performance.getEntriesByType('navigation')[0]?.type === 'navigate' ? location.hash.slice(1) : '';
+// Page rechargée, ou retour depuis le CV : la frise et les palets changent la hauteur après coup, on retrouve la section lue au même endroit
+let lieu = null; try { if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') lieu = JSON.parse(sessionStorage.getItem('maem_lieu')); } catch {}
+addEventListener('pagehide', () => { try { const s = $$('main section[id]').filter(s => s.getBoundingClientRect().top <= innerHeight / 2).at(-1); sessionStorage.setItem('maem_lieu', JSON.stringify(s && scrollY > 4 ? { id: s.id, haut: s.getBoundingClientRect().top } : null)); } catch {} });
 document.addEventListener('click', e => { const l = e.target.closest('a[href^="#"]'); if (l) visee = l.hash.slice(1); });
 addEventListener('popstate', () => { if (visee !== location.hash.slice(1)) visee = ''; });
-for (const g of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(g, e => { if (!e.target.closest?.('header') && !(g === 'keydown' && e.key === 'Enter')) visee = ''; }, { passive: true, capture: true });
-new ResizeObserver(() => { if (visee) document.getElementById(visee)?.scrollIntoView({ behavior: 'instant' }); }).observe($('#plat'));
+for (const g of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(g, e => { lieu = null; if (!e.target.closest?.('header') && !(g === 'keydown' && e.key === 'Enter')) visee = ''; }, { passive: true, capture: true });
+new ResizeObserver(() => {
+  if (visee) return document.getElementById(visee)?.scrollIntoView({ behavior: 'instant' });
+  const s = lieu && document.getElementById(lieu.id); if (s) scrollBy({ top: s.getBoundingClientRect().top - lieu.haut, behavior: 'instant' });
+}).observe($('#plat'));
 
 // Les deux petites scènes ne se chargent qu'à l'approche de leur section ; en cas d'échec, la section garde sa version 2D.
 if (!racine.classList.contains('sans3d')) for (const nom of ['frise', 'palets']) {
