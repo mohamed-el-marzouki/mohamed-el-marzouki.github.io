@@ -10,7 +10,7 @@ Site statique, sans étape de build : une maquette en 3D (three.js), en françai
 - `css/` : les styles
 - `js/` : les textes (`textes.js`), la maquette (`scene.js`), un fichier par projet (`parcelles/`), la frise du parcours et le jeu des compétences
 - `assets/` : captures d'écran, portrait et polices
-- `portfolio/CV-Mohamed-El-Marzouki.html` : le CV
+- `portfolio/CV-Mohamed-El-Marzouki.html` : le CV (page), `.pdf` : la même en PDF, à réimprimer depuis Chrome (A4, sans marges, arrière-plans) après chaque changement
 - `vendor/` : three.js et sa licence
 
 ## Voir le site sur son ordinateur
