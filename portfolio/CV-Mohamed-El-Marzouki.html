@@ -34,7 +34,7 @@
 @font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(cv/space-grotesk-600.woff2) format("woff2")}
 @font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(cv/space-grotesk-700.woff2) format("woff2")}
 
-:root{color-scheme:light;--or:#e3a237;--or2:#c18a2f;--or3:#8f6623;--nuit:#17203a;--texte:#4a5468;--gris:#8891a6;--clair:#e2e8f4;
+:root{color-scheme:light;--or:#e3a237;--or2:#c18a2f;--or3:#8f6623;--nuit:#17203a;--texte:#4a5468;--gris:#626b80;--clair:#e2e8f4;
   --sans:"Instrument Sans","Segoe UI",sans-serif;--mono:"JetBrains Mono",monospace;--titre:"Space Grotesk",sans-serif}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -54,25 +54,30 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:
 
 /* La feuille A4 */
 .feuille{display:grid;grid-template:auto 1fr/252px 1fr;width:210mm;min-height:297mm;margin:0 auto 48px;background:#fbf7ef;box-shadow:0 2px 14px #1414131f}
-.cote{grid-area:1/1/3/2;box-sizing:border-box;padding:24px 18px 20px;display:flex;flex-direction:column;gap:13px;background:linear-gradient(#141c2e,#0d1423);color:var(--clair)}
-.tete{grid-area:1/2;padding:22px 30px 0 28px}
-.corps{grid-area:2/2;padding:9px 30px 26px 28px;display:flex;flex-direction:column;gap:9px}
+.cote{grid-area:1/1/3/2;box-sizing:border-box;padding:26px 18px 22px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(#141c2e,#0d1423);color:var(--clair)}
+.tete{grid-area:1/2;padding:20px 26px 0}
+.corps{grid-area:2/2;padding:9px 26px 20px;display:flex;flex-direction:column;gap:11px}
 
 .photo{box-sizing:border-box;width:132px;height:132px;margin:0 auto;padding:5px;border:2px solid var(--or);border-radius:50%}
 .photo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
-.metier{display:flex;align-items:center;justify-content:center;gap:8px;font:600 7.8px var(--mono);letter-spacing:.2em;color:#8e9bb5;white-space:nowrap}
+.metier{display:flex;align-items:center;justify-content:center;gap:8px;font:600 8.58px var(--mono);letter-spacing:.2em;color:#8e9bb5;white-space:nowrap}
 .metier::before,.metier::after{content:"";width:14px;height:2px;background:var(--or)}
-.cote h2{display:flex;align-items:center;gap:7px;padding-bottom:5px;margin-bottom:8px;border-bottom:1px solid #ffffff1f;font:700 9px var(--mono);letter-spacing:.2em}
+.cote h2{display:flex;align-items:center;gap:7px;padding-bottom:5px;margin-bottom:8px;border-bottom:1px solid #ffffff1f;font:700 9.9px var(--mono);letter-spacing:.2em}
 .cote h2::before{content:"";width:10px;height:2px;background:var(--or)}
-.contact{display:flex;flex-direction:column;gap:6px;font-size:9.6px;line-height:1.45}
+.contact{display:flex;flex-direction:column;gap:7px;font-size:10.56px;line-height:1.45}
 .contact li,.contact a{display:flex;align-items:flex-start;gap:8px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 .contact a:hover{color:var(--or);text-decoration:underline}
 .contact svg{flex:none;width:10px;height:10px;padding-top:1px;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cote h3{margin:8px 0 4px;font:600 7.6px var(--mono);letter-spacing:.18em;color:#8e9bb5}
+.cote h3{margin:8px 0 4px;font:600 8.36px var(--mono);letter-spacing:.18em;color:#8e9bb5}
 .cote h2+h3{margin-top:0}
-.puces{display:flex;flex-wrap:wrap;gap:3px}
-.puces li{padding:2px 7px;border:1px solid #ffffff24;border-radius:5px;background:#ffffff0f;color:#d3dbea;font-size:8.6px;font-weight:500}
-.langues{display:flex;flex-direction:column;gap:6px;font-size:9.6px;font-weight:600}
+.puces{display:flex;flex-wrap:wrap;gap:4px}
+.puces li{padding:2.5px 6.5px;border:1px solid #ffffff24;border-radius:5px;background:#ffffff0f;color:#d3dbea;font-size:9.46px;font-weight:500}
+.formation ul{display:flex;flex-direction:column;gap:9px}
+.cote .formation h3{margin:0;font:600 11px/1.3 var(--titre);letter-spacing:0;color:#fff}
+.formation p{margin-top:3px;font-size:9.6px;line-height:1.4;color:#c5cede}
+.formation p:has(.date){display:flex;align-items:baseline;justify-content:space-between;font-weight:600;color:var(--clair)}
+.formation .date{color:var(--or)}
+.langues{display:flex;flex-direction:column;gap:6px;font-size:10.56px;font-weight:600}
 .langues li{display:flex;align-items:center;justify-content:space-between}
 .langues span{display:flex;gap:3px}
 .langues i{width:6px;height:6px;border-radius:50%;background:var(--or)}
@@ -80,52 +85,53 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:
 
 h1{font:700 30px/1.04 var(--titre);letter-spacing:-.6px;color:var(--nuit)}
 h1 span{color:var(--or2)}
-.tete p{margin-top:7px;font-size:10.6px;line-height:1.5}
-.tete .cherche{display:flex;align-items:center;gap:6px;width:fit-content;margin-top:8px;padding:3px 10px;border:1px solid var(--or2);border-radius:99px;font:600 7.6px var(--mono);letter-spacing:.14em;color:var(--or3)}
+.tete p{margin-top:7px;font-size:11.34px;line-height:1.5}
+.tete .cherche{display:flex;align-items:center;gap:6px;width:fit-content;margin-top:8px;padding:3px 10px;border:1px solid var(--or2);border-radius:99px;font:600 8.36px var(--mono);letter-spacing:.14em;color:var(--or3)}
 .cherche::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--or2)}
 .cherche span span{white-space:nowrap}
-.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.chiffres li{padding:9px 11px;border-radius:10px;background:linear-gradient(160deg,#182238,#10182a);font:600 6.6px var(--mono);letter-spacing:.12em;color:#9facc8}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.chiffres li{padding:9px 11px;border-radius:10px;background:linear-gradient(160deg,#182238,#10182a);font:600 8.2px var(--mono);letter-spacing:.04em;color:#9facc8}
 .chiffres b{display:block;margin-bottom:2px;font:700 15px var(--titre);letter-spacing:0;color:var(--or)}
-.corps h2{display:flex;align-items:center;gap:9px;margin-bottom:7px;font:700 10.5px var(--mono);letter-spacing:.22em;color:var(--nuit)}
+.corps h2{display:flex;align-items:center;gap:9px;margin-bottom:7px;font:700 11.55px var(--mono);letter-spacing:.22em;color:var(--nuit)}
 .corps h2::before{content:"";width:7px;height:7px;background:var(--or2);transform:rotate(45deg)}
 .corps h2::after{content:"";flex:1;height:1px;background:#e7dfcc}
 .corps .profil h2{margin-bottom:6px}
-.profil p{font-size:10px;line-height:1.42;color:#3e485c}
-h3{font:600 11.5px var(--titre);color:var(--nuit)}
+.profil p{font-size:11px;line-height:1.42;color:#3e485c}
+h3{font:600 12.65px var(--titre);color:var(--nuit)}
 .ligne{display:flex;align-items:baseline;gap:10px}
-.ou{font-size:9.4px;color:var(--gris)}
-.date{margin-left:auto;padding-left:10px;font:700 8.4px var(--mono);color:var(--or2);white-space:nowrap}
-.corps li p,.formation p{margin-top:2px;font-size:9.8px;line-height:1.4}
-.formation p{text-wrap:wrap}
+.ou{font-size:10.34px;color:var(--gris)}
+.date{margin-left:auto;padding-left:10px;font:700 9.24px var(--mono);color:var(--or3);white-space:nowrap}
+.corps li p{margin-top:2px;font-size:10.78px;line-height:1.4}
 .exp>li{display:grid;grid-template-columns:22px 1fr;column-gap:10px}
-.exp h3{font-size:12px}
+.exp h3{font-size:13.2px}
 .exp li>div{padding-bottom:10px}
 .exp li:last-child>div{padding-bottom:0}
 .num{display:flex;flex-direction:column;align-items:center}
-.num b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--or);color:#14203a;font:700 7.8px var(--mono)}
+.num b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--or);color:#14203a;font:700 8.58px var(--mono)}
 .exp li:not(:last-child) .num::after{content:"";flex:1;width:2px;margin-top:3px;background:#eadfc4}
-.cartes li{padding:9px 11px;border:1px solid #e7dcc2;border-radius:10px;background:#f5efe2}
-.cartes .ligne{justify-content:space-between;gap:12px}
-.genre{font:700 7px var(--mono);letter-spacing:.12em;color:var(--or3);white-space:nowrap}
-.cartes .ou{display:block;margin-top:1px;font-size:8.8px}
-.cartes li p{margin-top:4px;font-size:9.4px;line-height:1.38}
-.formation ul,.perso ul{display:flex;flex-direction:column;gap:6px}
-.perso>p{margin-bottom:6px;font-size:9.6px;line-height:1.4}
+.cartes li{padding:9px 10px;border:1px solid #e7dcc2;border-radius:10px;background:#f5efe2}
+.cartes{grid-template-columns:1.04fr 1.1fr 1fr}
+.cartes .ligne{justify-content:space-between;gap:6px}
+.genre{font:700 8.2px var(--mono);letter-spacing:.02em;color:var(--or3);white-space:nowrap}
+.cartes .ou{display:block;margin-top:1px;font-size:9.3px}
+.cartes li p{margin-top:4px;font-size:10.34px;line-height:1.38}
+.perso ul{display:flex;flex-direction:column;gap:6px}
+.perso>p{margin-bottom:6px;font-size:10.56px;line-height:1.4}
 .perso li{position:relative;padding-left:16px}
 .perso li::before{content:"";position:absolute;left:0;top:5px;width:5px;height:5px;background:var(--or2);transform:rotate(45deg)}
 .perso .ligne{gap:8px}
-.perso h3{font-size:11.2px}
-.perso .genre{font-size:7.2px;white-space:normal}
-.perso .ou{font-size:8.8px}
-.perso .date{padding-left:8px;font-size:8.2px}
-.perso li p{margin-top:1px;font-size:9.6px}
+.perso h3{font-size:12.32px}
+.perso .genre{font-size:8.2px;white-space:normal}
+.perso .ou{font-size:9.68px}
+.perso .date{padding-left:8px;font-size:9.02px}
+.perso li p{margin-top:1px;font-size:10.56px}
 
 /* Écran plus étroit que la feuille : une colonne, texte à taille de lecture */
 /* À l'écran : contrastes renforcés, et feuille agrandie quand la place le permet. L'impression et le PDF ne changent pas. */
-@media screen{:root{--gris:#626b80;--or2:#8f6623}}
+@media screen{:root{--or2:#8f6623}}
 @media screen and (min-width:1140px){.feuille{zoom:1.35}.barre{width:calc(210mm*1.35)}}
 @media screen and (max-width:1139px){
+  .cartes{grid-template-columns:1fr}
   :root{--marge:max(20px,calc(50vw - 340px))}
   body{background:#0d1423}
   .barre{width:auto;height:auto;flex-wrap:wrap;gap:4px 16px;padding:10px var(--marge);background:#ece8dd}
@@ -148,8 +154,8 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
   .contacter{order:-1}
   .cote section{padding-top:32px}
   .cote .contacter{padding-bottom:28px}
-  .stack,.parle,.loisirs{order:1}
-  .cote .stack{padding-top:40px}
+  .formation,.stack,.parle,.loisirs{order:1}
+  .cote .formation{padding-top:40px}
   .cote .loisirs{padding-bottom:48px}
   .cote h2,.corps h2{font-size:15px;letter-spacing:.14em}
   .cote h2{padding-bottom:10px;margin-bottom:14px}
@@ -169,7 +175,7 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
   .corps .perso{padding-bottom:44px}
   .corps h2,.corps .profil h2{gap:12px;margin-bottom:16px}
   .corps h2::before{flex:none;width:9px;height:9px}
-  .profil p,.corps li p,.formation p,.perso>p,.cartes li p{margin-top:8px;font-size:16px;line-height:1.55}
+  .profil p,.corps li p,.perso>p,.cartes li p{margin-top:8px;font-size:16px;line-height:1.55}
   .profil p{margin-top:0}
   .trois{grid-template-columns:1fr;gap:12px}
   .chiffres li{padding:14px 18px;font-size:12px;letter-spacing:.06em;color:#b4bfd6}
@@ -187,6 +193,9 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
   .cartes li{padding:18px;border-radius:12px}
   .cartes .ou{margin-top:4px}
   .formation ul,.perso ul{gap:24px}
+  .cote .formation h3{margin:0;font-size:19px;letter-spacing:0;color:#fff}
+  .formation p{margin-top:6px;font-size:16px;line-height:1.55}
+  .formation p:has(.date){justify-content:flex-start;gap:12px}
   .perso>p{margin:0 0 20px}
   .perso li{padding-left:22px}
   .perso li::before{top:8px;width:8px;height:8px}
@@ -227,6 +236,18 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Paris, Île-de-France</li>
         <li><a href="https://www.linkedin.com/in/mohamed-el-marzouki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/mohamed-el-marzouki</a></li>
         <li><a href="https://mohamed-el-marzouki.github.io"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>mohamed-el-marzouki.github.io</a></li>
+      </ul>
+    </section>
+    <section class="formation">
+      <h2>FORMATION</h2>
+      <ul>
+        <li><h3>Master — Architecte de Système d'Information</h3>
+          <p><span>ETNA</span> <span class="date">2025</span></p>
+          <p>Titre RNCP niveau 7 · Cloud &amp; Microservices</p>
+          <p>Expérience en entreprise en parallèle de la formation : Atos, Eviden, Soft Process.</p></li>
+        <li><h3>Baccalauréat</h3>
+          <p><span>Lycée Lucie Aubrac</span> <span class="date">2021</span></p>
+          <p>Maths, Sciences de l'ingénieur, Physique-Chimie</p></li>
       </ul>
     </section>
     <section class="stack">
@@ -297,18 +318,10 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
           <p>Réservation à prix fixe, paiement en séquestre versé à la validation, litiges et back-office. 10 microservices, RabbitMQ + outbox. <strong>Stack :</strong> NestJS · Next.js 16 · PostgreSQL.</p></li>
         <li><div class="ligne"><h3>Atrium</h3> <span class="genre">GESTION DE PROJET</span></div>
           <span class="ou">Projet d'entreprise · Nom modifié</span>
-          <p>Projets découpés en étapes et en tâches, feuilles de temps, calculs automatiques. 100 % modulaire : microservices derrière APISIX. Réalisé en équipe. <strong>Stack :</strong> NestJS · Next.js · PostgreSQL.</p></li>
+          <p>Projets découpés en étapes et en tâches, feuilles de temps, calculs automatiques. 100 % modulaire : microservices derrière APISIX. Réalisé en équipe. <strong>Stack :</strong> NestJS · Next.js&nbsp;· PostgreSQL.</p></li>
         <li><div class="ligne"><h3>VinBOT</h3> <span class="genre">SOURCING IA</span></div>
           <span class="ou">Reconnaissance d'image</span>
-          <p>Veille Vinted à partir d'une image (CLIP en local), scraping Playwright, alertes Telegram, workers multi-régions. <strong>Stack :</strong> NestJS · Redis/BullMQ · MinIO.</p></li>
-      </ul>
-    </section>
-    <section class="formation">
-      <h2>FORMATION</h2>
-      <ul>
-        <li><div class="ligne"><h3>Master — Architecte de Système d'Information</h3> <span class="ou">ETNA · Titre RNCP niveau 7 · Cloud &amp; Microservices</span> <span class="date">2025</span></div>
-          <p>Expérience en entreprise en parallèle de la formation : Atos, Eviden, Soft Process.</p></li>
-        <li><div class="ligne"><h3>Baccalauréat</h3> <span class="ou">Lycée Lucie Aubrac · Maths, Sciences de l'ingénieur, Physique-Chimie</span> <span class="date">2021</span></div></li>
+          <p>Veille Vinted à partir d'une image (CLIP en local), scraping Playwright, alertes Telegram, workers multi-régions. <strong>Stack :</strong> NestJS · Redis/BullMQ&nbsp;· MinIO.</p></li>
       </ul>
     </section>
     <section class="perso">
