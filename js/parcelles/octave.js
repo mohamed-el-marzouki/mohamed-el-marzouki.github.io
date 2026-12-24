@@ -39,7 +39,7 @@ const tactile = matchMedia('(hover:none)').matches, midi = !tactile && !!navigat
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Cadre de manipulation : le nom reste au-dessus du panneau. La nuit, il est sur la face avant du caisson, donc plus bas ; au téléphone, le panneau est ailleurs.
-let socle = null, serre = 0; const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
+let socle = null, serre = 0; const etroit = matchMedia('(max-width:860px) and (min-height:501px)'), couche = matchMedia('(max-height:500px)');
 
 export default {
   id: 'octave', accent: '#8455e0',
@@ -300,7 +300,7 @@ export default {
 
     return {
       maj(t, dt) {
-        serre += ((enJeu && etroit.matches ? 1 : 0) - serre) * (1 - Math.exp(-3.5 * dt));
+        serre += ((enJeu && (etroit.matches || couche.matches) ? 1 : 0) - serre) * (1 - Math.exp(-3.5 * dt));
         const l = document.documentElement.lang === 'en' ? 'en' : 'fr'; if (l !== lg) { lg = l; ecrireEcran(); if (tactile) ecrirePastilles(); }
         if (pastilles.m.visible !== k.enMain) { pastilles.m.visible = !!k.enMain; ecrireEcran(); }
         if (!k.enMain) return demo(t);

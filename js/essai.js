@@ -30,6 +30,8 @@ export function creerEssais(lots, reveiller) {
       barre.append(o.e);
     }
     const boite = el('section', { className: 'essai' }, titre, dit, barre); boite.dataset.essai = p.def.id; boite.style.setProperty('--teinte', p.def.accent);
+    // Au clavier, on peut entrer dans le panneau d'un projet qui n'est pas encore à l'écran : la page y va.
+    boite.addEventListener('focusin', () => { if (!petit.matches && !boite.classList.contains('ici')) boite.closest('.s3d').scrollIntoView(); });
     // Message lu à l'écran et par les lecteurs d'écran : k.dire({fr, en}) ; k.regler(id, {fr, en, actif, valeur}) change une commande.
     p.dire = m => { mot = m; dit.textContent = m ? m[lg] : ''; };
     p.regler = (id, r) => { const o = C[id]; if (r.fr) { o.t = r; o.nom.textContent = r[lg]; } if ('actif' in r) (o.opts ? o.opts.map(q => q.r) : [o.i || o.e]).forEach(x => x.disabled = !r.actif);
@@ -38,8 +40,8 @@ export function creerEssais(lots, reveiller) {
     p.essai = { boite, ecrire }; ecrire();
   }
 
-  // Toujours dans la section du projet, pour que Tab y mène. Écran large : après le texte, fixé au pied de la maquette. Téléphone : sous la description.
-  const placer = () => lots.forEach(p => { if (!p.essai) return; const t = document.querySelector(`[data-lot="${p.def.id}"] .txt`); if (!petit.matches) return t.after(p.essai.boite); const a = t.querySelector('p:not(.genre):not(.stack)'); a.after(p.essai.boite); });
+  // Toujours dans la section du projet, pour que Tab y mène. Écran large : après le texte, fixé au pied de la maquette. Téléphone : sous la description, ou sous les coordonnées dans Contact.
+  const placer = () => lots.forEach(p => { if (!p.essai) return; const t = document.querySelector(`[data-lot="${p.def.id}"] .txt`); if (!petit.matches) return t.after(p.essai.boite); const a = t.querySelector(p.def.id === 'libre' ? '.canaux' : 'p:not(.genre):not(.stack)'); a.after(p.essai.boite); });
   petit.addEventListener('change', placer); placer();
 
   // Clavier : seulement sur le projet affiché, panneau visible, sans raccourci système ni saisie en cours. Un relâchement passe toujours : rien ne reste enfoncé.
@@ -49,7 +51,7 @@ export function creerEssais(lots, reveiller) {
     if (!actif.jeu.touche(ev.code, bas)) return; reveiller(); if (bas) { actif.eveil = true; ev.preventDefault(); }
   });
 
-  let haut = 0; const mesure = new ResizeObserver(() => haut = petit.matches ? 0 : actif?.essai?.boite.offsetHeight || 0); lots.forEach(p => p.essai && mesure.observe(p.essai.boite));
+  let haut = 0; const mesurer = () => haut = petit.matches ? 0 : actif?.essai?.boite.offsetHeight || 0, mesure = new ResizeObserver(mesurer); lots.forEach(p => p.essai && mesure.observe(p.essai.boite));
   const reposer = () => { if (actif?.enMain) { actif.enMain = actif.eveil = false; actif.repose = true; actif.jeu.repos?.(); } };
   return {
     haut: () => haut,                                        // place prise au pied de l'image : la caméra cadre au-dessus
@@ -58,7 +60,7 @@ export function creerEssais(lots, reveiller) {
     langue(l) { lg = l; lots.forEach(p => p.essai?.ecrire()); },
     montrer(p) {                                             // appelé à chaque changement d'étape
       if (p === actif) return;
-      reposer(); actif = p; lots.forEach(q => q.essai?.boite.classList.toggle('ici', q === p));
+      reposer(); actif = p; lots.forEach(q => q.essai?.boite.classList.toggle('ici', q === p)); mesurer();
     },
   };
 }

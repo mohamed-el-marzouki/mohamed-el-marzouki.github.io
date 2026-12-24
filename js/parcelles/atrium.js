@@ -33,8 +33,8 @@ const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
 export default {
   id: 'atrium', accent: '#c2388f',
   etiquettes: [
-    { p: [1.7, -.4, 6.05], plan: [0, 0, 5.95], fr: 'Un seul écran', en: 'A single screen' },
-    { p: [.55, 1.25, -2.05], plan: [0, 0, -2.3], fr: 'Passerelle', en: 'Gateway' },
+    { p: [1.45, 1.75, 3.2], plan: [0, 0, 5.95], fr: 'Un seul écran', en: 'A single screen' },
+    { p: [-1.15, 1.3, .3], plan: [0, 0, -2.3], fr: 'Passerelle', en: 'Gateway' },
     { p: [5.5, 1.7, -2.2], plan: [5.3, 0, 1.15], cote: 1, fr: 'Un module par fonction', en: 'One module per feature' },
   ],
   essai: {

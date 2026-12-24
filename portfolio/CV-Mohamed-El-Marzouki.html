@@ -9,6 +9,16 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#ece8dd">
 <link rel="canonical" href="https://mohamed-el-marzouki.github.io/portfolio/CV-Mohamed-El-Marzouki.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohamed-el-marzouki.github.io/portfolio/CV-Mohamed-El-Marzouki.html">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="CV de Mohamed Anes El Marzouki, développeur full-stack">
+<meta property="og:description" content="CV de Mohamed Anes El Marzouki, développeur full-stack web et mobile à Paris : expériences, projets, formation et contact.">
+<meta property="og:image" content="https://mohamed-el-marzouki.github.io/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ses projets en maquettes d'architecte : un appareil photo, une arène, des tubes entre des pupitres, un convoyeur, une montagne, un piano, un mur de cubes, un immeuble en coupe et une grue.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico">
 <link rel="preload" href="cv/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="cv/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -112,8 +122,11 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
 .perso li p{margin-top:1px;font-size:9.6px}
 
 /* Écran plus étroit que la feuille : une colonne, texte à taille de lecture */
+/* À l'écran : contrastes renforcés, et feuille agrandie quand la place le permet. L'impression et le PDF ne changent pas. */
+@media screen{:root{--gris:#626b80;--or2:#8f6623}}
+@media screen and (min-width:1140px){.feuille{zoom:1.35}.barre{width:calc(210mm*1.35)}}
 @media screen and (max-width:859px){
-  :root{--marge:max(20px,calc(50vw - 340px));--gris:#626b80;--or2:#8f6623}
+  :root{--marge:max(20px,calc(50vw - 340px))}
   body{background:#0d1423}
   .barre{width:auto;height:auto;flex-wrap:wrap;gap:4px 16px;padding:10px var(--marge);background:#ece8dd}
   .barre a+a{padding:0 14px}

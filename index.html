@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="sans3d">
 <head>
 <meta charset="utf-8">
 <title>Mohamed Anes El Marzouki, développeur full-stack</title>
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#e3e5e1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Mohamed Anes El Marzouki", "jobTitle": "Développeur full-stack et lead", "url": "https://mohamed-el-marzouki.github.io/", "sameAs": ["https://www.linkedin.com/in/mohamed-el-marzouki"], "address": {"@type": "PostalAddress", "addressLocality": "Paris", "addressCountry": "FR"}, "knowsLanguage": ["fr", "ar", "en"]}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10z' fill='%230c8f63'/%3E%3Cpath d='M16 3 29 10 16 17 3 10z' fill='%23fff'/%3E%3Cpath d='M16 3 29 10v12L16 29 3 22V10zM3 10l13 7 13-7M16 17v12' fill='none' stroke='%2317191c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath{fill:%2317191c}@media(prefers-color-scheme:dark){path{fill:%23f1efe9}}path+path{fill:%230c8f63}%3C/style%3E%3Cpath d='M3 10 16 17l13-7v15.5L24.4 28V17.6L16 22.1l-8.4-4.5V28L3 25.5z'/%3E%3Cpath d='M16 2.6 27.2 8.6 16 14.6 4.8 8.6z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/polices/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/polices/funnel-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,18 +28,20 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/frise.css">
 <link rel="stylesheet" href="css/palets.css">
-<script>try{const t=localStorage.getItem('maem_theme');if(t)document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
+<noscript><style>.ecrans,.outils{display:none!important}</style></noscript>
+<script>document.documentElement.classList.remove('sans3d');try{const t=localStorage.getItem('maem_theme');if(t)document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
 </head>
 <body>
 <a class="evite" href="#projets" data-i="evite">Aller aux projets</a>
 
 <header>
-  <a class="nom" href="#accueil">M.&nbsp;A. El Marzouki</a>
+  <a class="nom" href="#accueil"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M3 10 16 17l13-7v15.5L24.4 28V17.6L16 22.1l-8.4-4.5V28L3 25.5z"/><path class="toit" d="M16 2.6 27.2 8.6 16 14.6 4.8 8.6z"/></svg><span><span class="prenom">Mohamed </span>El Marzouki</span></a>
   <nav id="nav" aria-label="Sections">
     <a href="#focale" data-i="nProjets">Projets</a>
     <a href="#parcours" data-i="nParcours">Parcours</a>
     <a href="#competences" data-i="nComp">Compétences</a>
     <a href="#contact">Contact</a>
+    <a class="navCv" href="portfolio/CV-Mohamed-El-Marzouki.html">CV</a>
   </nav>
   <div class="outils">
     <button id="langue" type="button" aria-label="Switch to English" lang="en">EN</button>
@@ -98,7 +100,7 @@
     <h2>Atrium</h2>
     <p class="genre" data-i="atriumG">Application de gestion de projet, réalisée en équipe au sein d’une entreprise. Nom modifié.</p>
     <p data-i="atriumD">Un projet se découpe en étapes, puis en tâches que les développeurs font avancer, dans l’esprit de Jira. Ils remplissent leur feuille de temps et les calculs se font automatiquement. L’application est 100 % modulaire : chaque fonction est un module à part.</p>
-    <ul data-i="atriumP"><li>Projets, étapes, tâches et feuilles de temps</li><li>Calculs automatiques, agenda, organigramme, formulaires et rapports</li><li>Une dizaine de microservices NestJS derrière une passerelle APISIX</li><li>Conteneurs Docker et intégration continue pour chaque service</li></ul>
+    <ul data-i="atriumP"><li>Projets, étapes, tâches et feuilles de temps</li><li>Calculs automatiques, agenda, organigramme, formulaires et rapports</li><li>Une dizaine de microservices NestJS derrière une passerelle APISIX</li><li>Conteneurs Docker et intégration continue pour chaque service</li></ul>
     <p class="stack">Next.js, NestJS, PostgreSQL, TypeORM, APISIX, Docker</p>
   </div>
 </section>

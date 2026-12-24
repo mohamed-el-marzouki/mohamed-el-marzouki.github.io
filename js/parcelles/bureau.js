@@ -27,7 +27,11 @@ const FAUX = {
 };
 const TROUVE = { fr: 'Résolu ! Le tuyau débranché de la buanderie : l’eau a traversé la cuisine, puis le bureau.', en: 'Solved! The loose hose in the laundry: water ran through the kitchen, then the study.' };
 const DEJA = { fr: 'Affaire résolue : c’était le tuyau de la buanderie. « Recommencer » relance l’enquête.', en: 'Case solved: it was the hose in the laundry. “Start again” reopens the case.' };
-const INVITE = { fr: 'Cliquez une pièce : la loupe s’y rend. Comparez, puis répondez.', en: 'Click a room: the magnifier goes there. Compare, then answer.' };
+const petit = matchMedia('(max-width:860px),(max-height:500px)');      // au téléphone, le message prend la place du titre : il doit poser la question lui-même
+const INVITE = {
+  get fr() { return petit.matches ? 'D’où vient l’eau ? Touchez une pièce, comparez, puis répondez.' : 'Cliquez une pièce : la loupe s’y rend. Comparez, puis répondez.'; },
+  get en() { return petit.matches ? 'Where did the water come from? Tap a room, compare, then answer.' : 'Click a room: the magnifier goes there. Compare, then answer.'; },
+};
 const ENONCE = { fr: 'Le bureau est inondé. Visitez les pièces, comparez, puis donnez votre réponse.', en: 'The study is flooded. Visit the rooms, compare them, then give your answer.' };
 
 const ETROIT = matchMedia('(max-width:860px) and (min-height:501px)'), MOYEN = matchMedia('(min-width:861px) and (max-width:1100px) and (min-height:501px)'); let recul = 0, sombre = 0;      // recul : part du cadre large, au téléphone ; sombre : la nuit, dont on retire la marge ajoutée pour le socle

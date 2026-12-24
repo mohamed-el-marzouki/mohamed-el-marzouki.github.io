@@ -162,9 +162,10 @@ export async function demarrer(o) {
       const t0 = p.trace, l0 = p.leve, v0 = p.vu, n0 = p.lum, pas = fige ? 9 : dt;
       p.trace = clamp(p.trace + (plan2d || debout || (feu && ici) ? pas / .95 : p.leve > 0 || p.trace <= AU_REPOS ? 0 : -pas / .7), 0, 1);
       const leve = clamp(p.leve + (debout ? (p.trace > .8 || fige ? pas / 1.9 : 0) : -pas / .8), 0, 1);
-      const poids = Math.max(ensemble, (de.lot === p ? 1 - vol : 0) + (vers.lot === p ? vol : 0), survole), vuC = ville || plan2d && toutes ? 1 : smoothstep(poids, .06, .4); p.vu += (vuC - p.vu) * k(6); if (Math.abs(vuC - p.vu) < .004) p.vu = vuC;
+      const poids = Math.max(ensemble, (de.lot === p && !(de !== vers && r.top < 0 && vers.lot?.def.id === 'libre') ? 1 - vol : 0) + (vers.lot === p ? vol : 0), survole), vuC = ville || plan2d && toutes ? 1 : smoothstep(poids, .06, .4); p.vu += (vuC - p.vu) * k(6); if (Math.abs(vuC - p.vu) < .004) p.vu = vuC;
       const lumC = !feu ? 0 : ici || plan2d ? 1 : Math.max(P.ombre, smoothstep(poids, .1, .6)); p.lum += (lumC - p.lum) * k(lumC > p.lum ? 3.4 : 2.6); if (Math.abs(lumC - p.lum) < .002) p.lum = lumC;
-      p.lever(leve, p.trace); p.group.visible = p.vu > 0; u.z = (nuit ? p.lum : 1) * p.vu;
+      p.lever(leve, p.trace); p.group.visible = p.vu > (vuC ? 0 : .15);     // presque effacée, elle masquerait encore ce qui est derrière
+      u.z = (nuit ? p.lum : 1) * p.vu;
       if (p.leve !== l0 || p.trace !== t0 || p.vu !== v0 || p.lum !== n0 || !p.peint) { p.habiller(P); p.peint = bouge = true; if (p.leve !== l0) p.perime = true; }
       const aplati = plan2d && (toutes || e.lot === p);
       for (const [q, bN] of [[p.nomMat, aplati || !nuit && e.lot === p ? 1 : 0], [p.faceMat, nuit && !plan2d && e.lot === p ? .92 : 0]]) { const oN = q.opacity; if (oN !== bN) { q.opacity = Math.abs(bN - oN) < .01 ? bN : oN + (bN - oN) * k(5); q.visible = q.opacity > 0; bouge = true; } }
@@ -236,7 +237,9 @@ export async function demarrer(o) {
   const rayon = new THREE.Raycaster(), pt = new THREE.Vector2(); let prise = null; const tenus = new Map(); rayon.layers.enable(1);
   const lancer = ev => { const r = toile.getBoundingClientRect(); pt.set((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2); rayon.setFromCamera(pt, cam); return rayon; };
   const lotDe = g => { while (g && !lots.some(p => p.group === g)) g = g.parent; return lots.find(p => p.group === g); };
-  const viser = ev => { const h = lancer(ev).intersectObjects(lots.flatMap(p => p.vu < .5 ? [] : p.leve > .5 ? [p.plaque, ...p.corps.children.filter(m => m.isMesh)] : [p.plaque]), false)[0]; return h ? lotDe(h.object) : null; };
+  // Le nom affiché passe avant le volume qui est derrière lui : cliquer une étiquette ouvre le projet qu'elle nomme.
+  const nomme = ev => lots.find(p => { if (!p.titre.s.classList.contains('vu')) return false; const r = p.titre.b.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+  const viser = ev => { const n = nomme(ev); if (n) return n; const h = lancer(ev).intersectObjects(lots.flatMap(p => p.vu < .5 ? [] : p.leve > .5 ? [p.plaque, ...p.corps.children.filter(m => m.isMesh)] : [p.plaque]), false)[0]; return h ? lotDe(h.object) : null; };
   // Pièce manipulable sous le pointeur : un Mesh marqué `userData.touche`, dans la parcelle affichée et levée
   const saisir = ev => { const p = etapes[actif].lot; if (!p?.jeu.toucher || plan2d || p.leve < .85) return null;
     const h = lancer(ev).intersectObjects(p.corps.children.filter(m => m.isMesh && m.visible), false).find(x => x.object.material !== p.mat.verre && x.object.material !== p.mat.voile); return h?.object.userData.touche ? { p, m: h.object, point: p.corps.worldToLocal(h.point.clone()) } : null; };

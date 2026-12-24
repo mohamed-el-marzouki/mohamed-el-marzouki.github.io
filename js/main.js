@@ -60,6 +60,7 @@ traduire();
 const liens = $$('nav a'), vu = new IntersectionObserver(l => l.forEach(e => {
   if (!e.isIntersecting) return; const id = e.target.closest('#projets') ? 'focale' : e.target.id;
   liens.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  $('header').dataset.toit = e.target.dataset.lot || '';     // le toit du logo prend la couleur du projet
 }), { rootMargin: '-55% 0px -44% 0px' });
 $$('main section').forEach(s => vu.observe(s));
 
@@ -86,6 +87,14 @@ new ResizeObserver(() => {
   if (visee) return document.getElementById(visee)?.scrollIntoView({ behavior: 'instant' });
   const s = lieu && document.getElementById(lieu.id); if (s) scrollBy({ top: s.getBoundingClientRect().top - lieu.haut, behavior: 'instant' });
 }).observe($('#plat'));
+
+// Zoom, plein écran, rotation : la hauteur des projets change avec la fenêtre ; on reste au même endroit de la même section.
+// Hauteur de page inchangée (barre d'adresse du téléphone qui se replie) : on ne touche à rien.
+const racineH = () => document.documentElement.scrollHeight; let repere = null;
+const marge = s => parseFloat(getComputedStyle(s).scrollMarginTop) || 0;      // au téléphone, la maquette fixe occupe le haut
+const noter = () => { const s = $$('main section[id]').filter(s => s.getBoundingClientRect().top <= innerHeight / 2).at(-1), r = s?.getBoundingClientRect(); repere = s && scrollY > 4 ? { s, part: (marge(s) - r.top) / r.height, h: racineH() } : null; };
+addEventListener('scroll', noter, { passive: true }); noter();
+addEventListener('resize', () => { if (!repere || racineH() === repere.h) return; const r = repere.s.getBoundingClientRect(); scrollBy({ top: r.top - marge(repere.s) + repere.part * r.height, behavior: 'instant' }); });
 
 // Les deux petites scènes ne se chargent qu'à l'approche de leur section ; en cas d'échec, la section garde sa version 2D.
 if (!racine.classList.contains('sans3d')) for (const nom of ['frise', 'palets']) {

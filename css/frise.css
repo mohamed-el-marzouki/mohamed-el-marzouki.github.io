@@ -1,6 +1,7 @@
 /* Frise du parcours : la règle en volume, sa commande, puis les postes en texte */
 #frise{margin:0 calc(var(--marge)*-.5) 20px;scroll-margin-top:calc(var(--tete) + 12px)}
 #frise canvas{display:block;width:100%;height:clamp(330px,38vw,640px);touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;mask:linear-gradient(90deg,transparent,#000 1.5% 98.5%,transparent);opacity:0;transition:opacity .4s}#frise canvas.prete{opacity:1}
+@media(min-width:861px) and (min-height:501px){#frise canvas{height:clamp(330px,min(38vw,100svh - 390px),640px)}}
 /* Vue rapprochée : la règle se fond au bord au lieu d'être coupée net */
 #frise canvas.pres{mask:linear-gradient(90deg,transparent,#000 7% 93%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
 .avec3d .tete{margin-bottom:8px}
