@@ -79,25 +79,37 @@ racine.classList.add('pret');
 
 // Une scène qui apparaît change la hauteur de la page : la section demandée (menu, lien) reste visée jusqu'au premier geste du visiteur.
 // Au rechargement ou au retour, le navigateur remet lui-même le visiteur où il était.
+let geste = -1e4, defile = 0;      // derniers instants : un geste du visiteur, un défilement
 let visee = performance.getEntriesByType('navigation')[0]?.type === 'navigate' ? location.hash.slice(1) : '';
 // Page rechargée, ou retour depuis le CV : la frise et les palets changent la hauteur après coup, on retrouve la section lue au même endroit
 let lieu = null; try { if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') lieu = JSON.parse(sessionStorage.getItem('maem_lieu')); } catch {}
 addEventListener('pagehide', () => { try { const s = $$('main section[id]').filter(s => s.getBoundingClientRect().top <= innerHeight / 2).at(-1); sessionStorage.setItem('maem_lieu', JSON.stringify(s && scrollY > 4 ? { id: s.id, haut: s.getBoundingClientRect().top } : null)); } catch {} });
 document.addEventListener('click', e => { const l = e.target.closest('a[href^="#"]'); if (l) visee = l.hash.slice(1); });
 addEventListener('popstate', () => { if (visee !== location.hash.slice(1)) visee = ''; });
-for (const g of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(g, e => { lieu = null; if (!e.target.closest?.('header') && !(g === 'keydown' && e.key === 'Enter')) visee = ''; }, { passive: true, capture: true });
+for (const g of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(g, e => { lieu = null; geste = performance.now(); if (!e.target.closest?.('header') && !(g === 'keydown' && e.key === 'Enter')) visee = ''; }, { passive: true, capture: true });
+// Touche Fin (Cmd + bas sur Mac) : on vise Contact comme depuis le menu, même si la page grandit en route
+addEventListener('keydown', e => { if ((e.key === 'End' || e.metaKey && e.key === 'ArrowDown') && !e.target.closest?.('input,select,textarea,dialog,[role]')) visee = 'contact'; });
 new ResizeObserver(() => {
   if (visee) return document.getElementById(visee)?.scrollIntoView({ behavior: 'instant' });
-  const s = lieu && document.getElementById(lieu.id); if (s) scrollBy({ top: s.getBoundingClientRect().top - lieu.haut, behavior: 'instant' });
+  const s = lieu && document.getElementById(lieu.id); if (s) return scrollBy({ top: s.getBoundingClientRect().top - lieu.haut, behavior: 'instant' });
+  tenir();
 }).observe($('#plat'));
 
 // Zoom, plein écran, rotation : la hauteur des projets change avec la fenêtre ; on reste au même endroit de la même section.
 // Hauteur de page inchangée (barre d'adresse du téléphone qui se replie) : on ne touche à rien.
 const racineH = () => document.documentElement.scrollHeight; let repere = null;
 const marge = s => parseFloat(getComputedStyle(s).scrollMarginTop) || 0;      // au téléphone, la maquette fixe occupe le haut
-const noter = () => { const s = $$('main section[id]').filter(s => s.getBoundingClientRect().top <= innerHeight / 2).at(-1), r = s?.getBoundingClientRect(); repere = s && scrollY > 4 ? { s, part: (marge(s) - r.top) / r.height, h: racineH() } : null; };
-addEventListener('scroll', noter, { passive: true }); noter();
-addEventListener('resize', () => { if (!repere || racineH() === repere.h) return; const r = repere.s.getBoundingClientRect(); scrollBy({ top: r.top - marge(repere.s) + repere.part * r.height, behavior: 'instant' }); });
+const noter = () => { const s = $$('main section[id]').filter(s => s.getBoundingClientRect().top <= innerHeight / 2).at(-1), r = s?.getBoundingClientRect(); repere = s && scrollY > 4 ? { s, haut: r.top, y: scrollY, part: (marge(s) - r.top) / r.height, h: racineH() } : null; };
+// Arrivé en bas d'un trait (touche Fin, barre de défilement) : ce qui grandit plus haut ne doit pas chasser la section lue.
+// Jamais pendant ni juste après un geste : le visiteur garde la main.
+const tenir = () => {
+  const bouge = repere && Math.abs(scrollY - repere.y) >= 1, t = performance.now();
+  if (repere && racineH() !== repere.h) { const d = repere.s.getBoundingClientRect().top - repere.haut; if (Math.abs(d) > 1 && (!bouge || t - defile > 100) && !visee && t - geste > 1500) scrollBy({ top: d, behavior: 'instant' }); }
+  else if (bouge) defile = t;
+  noter();
+};
+addEventListener('scroll', tenir, { passive: true }); noter();
+addEventListener('resize', () => { if (!repere || racineH() === repere.h) return noter(); const r = repere.s.getBoundingClientRect(); scrollBy({ top: r.top - marge(repere.s) + repere.part * r.height, behavior: 'instant' }); noter(); });
 
 // Les deux petites scènes ne se chargent qu'à l'approche de leur section ; en cas d'échec, la section garde sa version 2D.
 if (!racine.classList.contains('sans3d')) for (const nom of ['frise', 'palets']) {

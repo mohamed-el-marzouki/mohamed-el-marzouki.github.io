@@ -38,7 +38,7 @@ export const EN = {
   a1: '“Independent and thorough: he took charge of the architecture and delivered a stable app, on time.”', a1f: 'Tech lead, Soft Process',
   a2: '“Very comfortable from back end to mobile: on the secure messaging app, solid native work, cleanly delivered.”',
   s1: 'Full-stack web', s1p: 'Robust APIs, a responsive front end and reliable data, with React, Next.js, NestJS and PostgreSQL.',
-  s2: 'Mobile', s2p: 'iOS and Android apps, native or cross-platform, from prototype to store, with Flutter, React Native and Kotlin.',
+  s2: 'Mobile', s2p: 'Cross-platform iOS and Android apps with Flutter and React Native, and native Android with Kotlin, from prototype to store.',
   s3: 'Technical lead and DevOps', s3p: 'Technical leadership, code review, continuous integration and production releases, with Docker and GitLab.',
   contactP: '<span class="si3d">The ninth plot is free. </span>Email or call me about a permanent role or a freelance project.',
   pied: 'Paris. French, Arabic, English. © 2026 Mohamed Anes El Marzouki.', fermer: 'Close', prec: 'Previous', suiv: 'Next',
