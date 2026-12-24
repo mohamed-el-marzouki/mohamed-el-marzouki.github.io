@@ -61,7 +61,7 @@ const MAISON = `uniform float uLum[6]; uniform vec3 uChaud, uLoupe, uAxe; unifor
 export default {
   id: 'bureau', accent: '#d62f4c',
   etiquettes: [
-    { p: [XM, 6.4, -1.75], plan: [XM, 0, -2.9], fr: 'L’immeuble en coupe', en: 'The building, cut open' },
+    { p: [XM, 6.4, -1.75], plan: [XM, 0, -2.9], fr: 'L’immeuble en coupe', en: 'The building in cross-section' },
     { p: [4.25, 3.65, -1.65], plan: [4.25, 0, -1.65], fr: 'Indices reliés', en: 'Linked clues' },
     { p: [EPAULE[0] - .55, .14, EPAULE[2] + .1], plan: [EPAULE[0], 0, EPAULE[2]], fr: 'La loupe', en: 'The magnifier' },
   ],

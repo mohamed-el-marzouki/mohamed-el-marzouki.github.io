@@ -36,7 +36,7 @@ export const PLANS = {
     { q: 1, c: [-.1, 2.75, -.6], az: 19, el: 12, f: 30, l: 10.4, h: 7.6, e: [] },                  // face au mur, à hauteur du téléphone
   ],
   get bureau() {                                                                                   // au téléphone, serré sur la coupe et le tableau : les pièces restent lisibles, le bord de la plaque sort
-    const petit = matchMedia('(max-width:860px) and (min-height:501px)').matches ? { c: [.05, 2.75, -.4], l: 11.4, h: 7.4, nuit: { c: [.05, 3, -.4] } } : {};
+    const petit = matchMedia('(max-width:599px) and (min-height:501px)').matches ? { c: [.05, 2.75, -.4], l: 11.4, h: 7.4, nuit: { c: [.05, 3, -.4] } } : {};
     return [
       { q: 0, c: [.1, 2.1, 0], az: 26, el: 17, f: 24, l: 15.6, h: 10.6, e: [0, 1, 2], t: [0, 1], ...petit },
       { q: 1, c: [-.6, 2.8, -.5], az: 15, el: 10, f: 30, l: 10.2, h: 7.6, e: [] },                   // face à la coupe, pièce par pièce

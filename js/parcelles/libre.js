@@ -8,9 +8,9 @@ const MOTS = {
   api: { fr: 'La grue monte les serveurs, puis le pipeline.', en: 'The crane is building the servers, then the pipeline.' },
 };
 const FIN = {
-  web: { fr: 'C’est monté. Et le vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? One line by email is enough.' },
-  mobile: { fr: 'C’est monté. Et la vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? One line by email is enough.' },
-  api: { fr: 'C’est en place. Et chez vous\u00a0? Une ligne par e-mail suffit.', en: 'All in place. And yours? One line by email is enough.' },
+  web: { fr: 'C’est monté. Et le vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? A one-line email is enough.' },
+  mobile: { fr: 'C’est monté. Et la vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? A one-line email is enough.' },
+  api: { fr: 'C’est en place. Et chez vous\u00a0? Une ligne par e-mail suffit.', en: 'All in place. And yours? A one-line email is enough.' },
 };
 const OBJET = {
   web: { fr: 'Projet de site ou d’application web', en: 'Website or web app project' },
@@ -30,7 +30,7 @@ export default {
   id: 'libre', accent: '#0c8f63',
   etiquettes: [],
   essai: {
-    titre: { fr: 'Et vous, que voulez-vous construire\u00a0?', en: 'And you, what do you want to build?' },
+    titre: { fr: 'Et vous, que voulez-vous construire\u00a0?', en: 'What about you? What would you like to build?' },
     commandes: [{ id: 'type', type: 'choix', discret: true, fr: 'Construire', en: 'Build', valeur: '', options: [
       { v: 'web', fr: 'Site ou application web', en: 'Site or web app' }, { v: 'mobile', fr: 'Application mobile', en: 'Mobile app' }, { v: 'api', fr: 'API et DevOps', en: 'API and DevOps' }] }],
     cadre: { c: [.3, 3.35, 0], az: 20, el: 14, f: 24, l: 13.4, h: 11.6 },

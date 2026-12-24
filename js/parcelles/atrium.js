@@ -33,12 +33,13 @@ const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
 export default {
   id: 'atrium', accent: '#c2388f',
   etiquettes: [
-    { p: [1.45, 1.75, 3.2], plan: [0, 0, 5.95], fr: 'Un seul écran', en: 'A single screen' },
+    { p: [1.45, 1.75, 3.2], plan: [0, 0, 2.95], fr: 'Un seul écran', en: 'A single screen' },
     { p: [-1.15, 1.3, .3], plan: [0, 0, -2.3], fr: 'Passerelle', en: 'Gateway' },
     { p: [5.5, 1.7, -2.2], plan: [5.3, 0, 1.15], cote: 1, fr: 'Un module par fonction', en: 'One module per feature' },
   ],
   essai: {
     titre: { fr: 'Suivez une demande, d’un module à l’autre', en: 'Follow a request from one module to the next' },
+    invite: { fr: 'Cliquez un module pour couper sa vanne, puis envoyez une demande.', en: 'Click a module to close its valve, then send a request.' },
     get cadre() { return { c: [0, 1.15, -.3], az: 13, el: 33, f: 26, l: etroit.matches ? 14.4 : 12.8, h: 9.2 }; },      // au téléphone, un peu plus d'air
     commandes: [
       { id: 'tache', type: 'bouton', fr: 'Tâche', en: 'Task' },

@@ -1,7 +1,9 @@
 import { EN, MOTS, TECHNOS, GALERIES } from './textes.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], racine = document.documentElement;
 const lire = k => { try { return localStorage.getItem(k); } catch { return null; } }, garder = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
-let langue = lire('maem_lang') === 'en' ? 'en' : 'fr', scene = null, pause = lire('maem_pause') === 'oui';
+// Une adresse en ?lang=en ouvre directement la version anglaise, et le choix est gardé
+const voulue = new URLSearchParams(location.search).get('lang'); if (voulue === 'en' || voulue === 'fr') garder('maem_lang', voulue);
+let langue = (voulue === 'en' || voulue === 'fr' ? voulue : lire('maem_lang')) === 'en' ? 'en' : 'fr', scene = null, pause = lire('maem_pause') === 'oui';
 const petites = [];        // scènes 3D du parcours et des compétences
 
 // Pause : fige la démonstration des maquettes ; celle que le visiteur manipule répond toujours
@@ -21,7 +23,7 @@ function traduire() {
   $('#technos').innerHTML = TECHNOS.map(([t, l]) => `<div><h3>${t[n]}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
   ecrirePause(); scene?.langue(langue, m.libre); petites.forEach(p => p.langue(langue));
 }
-$('#langue').onclick = () => { langue = langue === 'fr' ? 'en' : 'fr'; garder('maem_lang', langue); traduire(); };
+$('#langue').onclick = () => { langue = langue === 'fr' ? 'en' : 'fr'; garder('maem_lang', langue); const u = new URL(location); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langue); history.replaceState(history.state, '', u); } traduire(); };
 
 // Thème : choix enregistré, sinon réglage du système
 const systeme = matchMedia('(prefers-color-scheme: dark)');
@@ -48,6 +50,7 @@ $$('.ecrans').forEach(b => b.onclick = () => {
   $('#gTitre').textContent = g.nom;
   bande.innerHTML = g.vues.map(v => `<figure><a href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-label="${MOTS[langue].agrandir}${v[n]}"><img src="assets/ecrans/${v[0]}.webp" alt=""></a><figcaption>${v[n]}<a class="loupe" href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">${MOTS[langue].loupe}</a></figcaption></figure>`).join('');
   $('#gRecit').innerHTML = (g.recit?.[langue] || []).map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('');
+  gal.classList.toggle('recit', !!g.recit); $('.gNav').hidden = g.vues.length < 2;
   gal.showModal(); gal.scrollTop = 0; bande.scrollLeft = 0; compter();
 });
 bande.onscroll = compter; $('#gPrec').onclick = () => aller(rang - 1); $('#gSuiv').onclick = () => aller(rang + 1); $('#gFermer').onclick = () => gal.close();
@@ -68,7 +71,7 @@ $$('main section').forEach(s => vu.observe(s));
 try {
   const { demarrer } = await import('./scene.js');
   scene = await demarrer({ sombre: sombre(), langue, libre: MOTS[langue].libre, pause });
-  scene.pause(pause);                                     // le bouton a pu servir pendant la construction
+  scene.langue(langue, MOTS[langue].libre); scene.theme(sombre()); scene.pause(pause);                                     // le bouton a pu servir pendant la construction
 } catch (e) { console.warn('3D indisponible', e); racine.classList.add('sans3d'); }
 // Défilement doux seulement maintenant : au chargement, il pouvait s'arrêter avant l'ancre demandée
 if (/^#[\w-]+$/.test(location.hash) && racine.classList.contains('sans3d')) document.getElementById(location.hash.slice(1))?.scrollIntoView();

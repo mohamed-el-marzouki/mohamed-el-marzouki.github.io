@@ -89,10 +89,11 @@ export default {
   etiquettes: [
     { p: [.6, 6.35, -3.5], plan: [.6, 0, -4.4], fr: 'Le Mur, jeu en direct', en: 'Le Mur, a live game' },
     { p: [-4.5, 3.3, 1.95], plan: [-3.75, 0, .6], fr: 'Centi, dessiné en code', en: 'Centi, drawn in code' },
-    { p: [5.9, 0, 4.9], plan: [4.4, 0, 2.3], fr: 'Vidéo verticale', en: 'Vertical video' },
+    { p: [5.1, 2.2, 2.3], cote: 1, plan: [4.4, 0, 2.3], fr: 'Vidéo verticale', en: 'Vertical video' },
   ],
   essai: {
     titre: { fr: 'Quel objet se cache derrière le mur ?', en: 'Which object is hiding behind the wall?' },
+    invite: { fr: 'Cliquez un cube pour le retourner, puis devinez.', en: 'Click a cube to flip it, then guess.' },
     get cadre() { return nuit ? { c: [0, 1.95, -.2], az: 17, el: 20, f: 26, l: 14, h: 10.8 } : { c: [0, 2.5, -.4], az: 17, el: 20, f: 26, l: 14.4, h: 9.7 }; },
     commandes: [...OBJETS.map(({ id, fr, en }) => ({ id, type: 'bouton', fr, en })), { id: 'nouvelle', type: 'bouton', fr: 'Nouvelle manche', en: 'New round' }],
   },

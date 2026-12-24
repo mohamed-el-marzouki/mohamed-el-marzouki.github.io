@@ -27,13 +27,14 @@ export default {
   id: 'logareth', accent: '#12b76a',
   etiquettes: [
     { p: [-.72, 2, PORTE], fr: 'Passerelle API', en: 'API gateway' },
-    { p: [4.55, 1.2, .88], plan: [3.3, 0, -4.7], fr: 'Isolation', en: 'Isolation' },
+    { p: [4.55, 1.2, .88], plan: [3.6, 0, -3.75], fr: 'Isolation', en: 'Isolation' },
     { p: [0, 4.6, CZ], plan: [0, 0, CZ - 1.9], fr: 'Événements', en: 'Events' },
   ],
   essai: {
-    titre: { fr: 'À essayer : chaque structure reste isolée', en: 'Try it: each organisation stays isolated' },
+    titre: { fr: 'Envoyez une requête\u00a0: une seule structure la reçoit', en: 'Send a request: only one organisation receives it' },
+    invite: { fr: 'Cliquez une tribune pour changer de structure.', en: 'Click a stand to switch organisation.' },
     commandes: [
-      { id: 'structure', type: 'choix', fr: 'Structure', en: 'Organisation', options: ['a', 'b', 'c'].map((v, i) => ({ v, fr: NOMS[i], en: NOMS[i] })) },
+      { id: 'structure', type: 'choix', valeur: '', fr: 'Structure', en: 'Organisation', options: ['a', 'b', 'c'].map((v, i) => ({ v, fr: NOMS[i], en: NOMS[i] })) },
       { id: 'requete', type: 'bouton', ...REQUETE },          // une fois la requête reçue, le même bouton propose de viser la structure voisine
       { id: 'evenement', type: 'bouton', ...LANCER },
     ],
@@ -191,7 +192,7 @@ export default {
     const bouton = s => { if (s !== suite) { suite = s; k.regler('requete', s === 'autre' ? VISER(NOMS[(choisi + 1) % 3]) : REQUETE); } };
     const vider = () => { for (const c of colis) c.etat = 0; dernier = null; recu = refuse = false; };
     const feter = v => { if (v !== fete) { fete = v; k.regler('evenement', v ? ARRETER : LANCER); } };
-    const prendre = () => { if (!pris) { pris = true; vider(); } };
+    const prendre = () => { if (!pris) { pris = true; vider(); k.regler('structure', { valeur: 'abc'[choisi] }); } };
     const choisir = n => { prendre(); if (n !== choisi) { vider(); feter(false); } choisi = n; bouton('requete'); k.regler('structure', { valeur: 'abc'[n] }); k.dire(DIT.choix(NOMS[n])); };
     const envoyer = refus => {
       if (dernier?.etat == 1 && (refus || dernier.age < .35)) return;                 // déjà en route
@@ -265,7 +266,7 @@ export default {
         if (phase === 'glisse') { if (!point || point.distanceTo(this.depart) > .5) this.vise = 0; return true; }
         if (this.vise && phase === 'haut') choisir(this.vise - 1); this.vise = 0;
       },
-      repos() { vider(); feter(false); bouton('requete'); k.regler('structure', { valeur: 'a' }); k.dire(null); pris = false; choisi = 0; ferme = 0; tribunes.forEach(q => q.v = 0); },
+      repos() { vider(); feter(false); bouton('requete'); k.regler('structure', { valeur: '' }); k.dire(null); pris = false; choisi = 0; ferme = 0; tribunes.forEach(q => q.v = 0); },
     };
   },
 };

@@ -53,8 +53,8 @@ export async function demarrer(o) {
   const salle = creerSol(lots), atelier = creerAtelier(PLAN.map(p => p[0].accent), new THREE.DataTexture(new Uint8Array(4), 1, 1)); monde.add(salle.sol, salle.table, atelier.group);
 
   // Plan de situation (2D) : les mêmes neuf parcelles, vues de dessus
-  $('#situation').innerHTML = PLAN.map(([, , c, r], i) => `<rect data-i="${i}" x="${(c + 2) / 2 * 33 + .5}" y="${(r + 2) / 2 * 33 + .5}" width="29" height="29"/>`).join('');
-  const cases = PLAN.map((_, i) => $(`#situation [data-i="${i}"]`));
+  $('#situation').innerHTML = PLAN.map(([, , c, r], i) => `<rect data-case="${i}" x="${(c + 2) / 2 * 33 + .5}" y="${(r + 2) / 2 * 33 + .5}" width="29" height="29"/>`).join('');
+  const cases = PLAN.map((_, i) => $(`#situation [data-case="${i}"]`));
 
   let nuit = o.sombre, lg = o.langue, nomLibre = o.libre, P;
   const ecrire = () => lots.forEach(p => {
@@ -126,14 +126,14 @@ export async function demarrer(o) {
   function image(ts) {
     if (arret) return; requestAnimationFrame(image);
     const brut = Math.max(0, ts - avant), dt = Math.min(brut / 1000, .05); avant = ts;
-    const couvert = defilement(), r = plat.getBoundingClientRect(), cache = etroit.matches ? r.top < innerHeight * .46 && r.bottom > innerHeight * .3 : r.top < innerHeight - 30 && r.bottom > innerHeight - 90;
+    const couvert = defilement(), r = plat.getBoundingClientRect(), cache = etroit.matches ? r.top < innerHeight * .46 && r.bottom > innerHeight * .3 : r.top < innerHeight - 30 && r.bottom > innerHeight - 175;
     reperes.classList.toggle('cache', cache); essais.cacher(cache || plan2d);
     if (couvert || document.hidden) { if (couvert) essais.montrer(null); if (calme.matches) pos = cible; return; }
     if (devicePixelRatio !== densite) { densite = devicePixelRatio; aMesurer = true; }   // fenêtre passée sur un autre écran
     if (aMesurer) { aMesurer = false; mesurer(); }
     const fige = calme.matches, k = l => fige ? 1 : 1 - Math.exp(-l * dt), pret = ts > debut;
     aplat += ((plan2d || !pret ? 1 : 0) - aplat) * k(2.4); if (Math.abs(aplat - (plan2d ? 1 : 0)) < .0005 && pret) aplat = plan2d ? 1 : 0;
-    const basV = etroit.matches ? 50 : H < 501 ? 66 : plan2d ? 134 : essais.haut() ? essais.haut() + 58 : 36, basC = etapes[actif].lot?.enMain ? Math.max(basV, bas) : basV; bas = Math.abs(basC - bas) < .5 ? basC : bas + (basC - bas) * k(5);
+    const basV = etroit.matches ? 50 : H < 501 ? 66 : plan2d ? 134 : essais.haut() ? essais.haut() + 58 : 36, basC = etapes[actif].lot?.enMain && !etroit.matches ? Math.max(basV, bas) : basV; bas = Math.abs(basC - bas) < .5 ? basC : bas + (basC - bas) * k(5);
     // Le défilement donne la position dans le découpage ; un saut (menu, ancre) devient un vol direct au lieu de rejouer tous les plans
     if (pos < 0) pos = cible;
     else if (Math.abs(cible - pos) > .8) { pos = cible; viserCadre(pos, G); for (const c of CLES) ECART[c] = C[c] - G[c]; saut = fige ? 1 : 0; }
@@ -168,7 +168,7 @@ export async function demarrer(o) {
       u.z = (nuit ? p.lum : 1) * p.vu;
       if (p.leve !== l0 || p.trace !== t0 || p.vu !== v0 || p.lum !== n0 || !p.peint) { p.habiller(P); p.peint = bouge = true; if (p.leve !== l0) p.perime = true; }
       const aplati = plan2d && (toutes || e.lot === p);
-      for (const [q, bN] of [[p.nomMat, aplati || !nuit && e.lot === p ? 1 : 0], [p.faceMat, nuit && !plan2d && e.lot === p ? .92 : 0]]) { const oN = q.opacity; if (oN !== bN) { q.opacity = Math.abs(bN - oN) < .01 ? bN : oN + (bN - oN) * k(5); q.visible = q.opacity > 0; bouge = true; } }
+      for (const [q, bN] of [[p.nomMat, aplati || !nuit && e.lot === p ? 1 : 0], [p.faceMat, nuit && !plan2d && e.lot === p ? .92 * (pf > .75 || calme.matches || etroit.matches || e.plans.length < 2 ? 1 : 1 - smoothstep(pf * 2, .2, .45)) : 0]]) { const oN = q.opacity; if (oN !== bN) { q.opacity = Math.abs(bN - oN) < .01 ? bN : oN + (bN - oN) * k(5); q.visible = q.opacity > 0; bouge = true; } }
       // Mouvement réduit : pose fixe, prise à 4 s. En pause : l'image du moment, sauf si le visiteur a relancé la maquette lui-même.
       const gele = pause && !(p.enMain && p.eveil);
       if (fige && !p.enMain ? p.t !== 4 : gele && ici && (!p.t || p.repose)) { for (let t = 0; t <= 4; t += .05) p.maj(t, .05); p.t = 4; p.repose = false; bouge = p.perime = true; }
@@ -208,7 +208,7 @@ export async function demarrer(o) {
     vs.set(C.x, 0, C.z); const va = q(vs.dot(dr)), vb = q(vs.dot(ha)), vc = vs.dot(VERS_CLE); vs.set(0, 0, 0).addScaledVector(dr, va).addScaledVector(ha, vb).addScaledVector(VERS_CLE, vc);
     cle.target.position.copy(vs); cle.position.copy(vs).addScaledVector(VERS_CLE, 60); if (sc.right !== s) { sc.left = sc.bottom = -s; sc.right = sc.top = s; sc.near = 10; sc.far = 120; sc.updateProjectionMatrix(); }
     contre.target.position.copy(vs); contre.position.set(C.x + Math.sin(az + 2.6) * 40, 22, C.z + Math.cos(az + 2.6) * 40);        // liseré froid, toujours derrière la maquette
-    const u = salle.u; u.uPente.value.set(VERS_CLE.x / VERS_CLE.y, VERS_CLE.z / VERS_CLE.y); u.uFondu.value.set(C.x, C.z, lerp(15, 30, smoothstep(C.b, 14, LARGE)), lerp(32, 66, smoothstep(C.b, 14, LARGE))); u.uReflet.value = miroir ? P.reflet * (1 - aplat) : 0; u.uPool.value = 1 - .85 * aplat; commun.uPlat.value = aplat;
+    const u = salle.u; u.uPente.value.set(VERS_CLE.x / VERS_CLE.y, VERS_CLE.z / VERS_CLE.y); u.uFondu.value.set(C.x, C.z, lerp(15, 30, smoothstep(C.b, 14, LARGE)), lerp(32, 66, smoothstep(C.b, 14, LARGE))); u.uReflet.value = miroir ? P.reflet * (1 - aplat) : 0; u.uPool.value = 1 - aplat; commun.uPlat.value = aplat;
     salle.uT.uVise.value.set(C.x, C.z, lerp(13, 26, smoothstep(C.b, 14, LARGE))); salle.uT.uClair.value = 1 - aplat;
     cle.intensity = P.cleI * (1 - (nuit ? .35 : .3) * aplat); contre.intensity = P.contreI * (1 - aplat);
     // une carte de hauteurs par image au plus : la parcelle regardée, ou chacune son tour

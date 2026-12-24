@@ -218,8 +218,9 @@ export default {
   ],
   essai: {
     titre: { fr: 'Conduire la moto (1,2\u00a0km de démonstration)', en: 'Ride the bike (1.2\u00a0km demo road)' },
+    invite: { fr: 'Cliquez la route, ou lancez la moto.', en: 'Click the road, or start the bike.' },
     commandes: [
-      { id: 'avancer', type: 'curseur', fr: 'Avancer (km)', en: 'Move (km)', min: 0, max: KM, pas: .01, valeur: 0 },
+      { id: 'avancer', type: 'curseur', fr: 'Avancer (km)', en: 'Position (km)', min: 0, max: KM, pas: .01, valeur: 0 },
       { id: 'rouler', type: 'bouton', fr: 'Rouler', en: 'Ride' },
       { id: 'reviser', type: 'bouton', fr: 'Noter la révision', en: 'Log the service' },
     ],
@@ -343,7 +344,7 @@ export default {
     // --- l'état : s = place sur la route ; en démonstration il vient du temps, sinon du visiteur
     const calme = matchMedia('(prefers-reduced-motion: reduce)');
     const MONTE = temps[N], PAUSE = 2.4, RETOUR = 6, CYCLE = MONTE + RETOUR + 2 * PAUSE, borne = s => Math.min(Z, Math.max(A, s)), km = s => (s - A) * ECH / 1000;
-    let s = A, main = false, cible = A, tire = false, roule = false, pousse = 0, fait = false, du = false, leve = 0, muet = 0, bouge = false, premier = true, regle = -1, avant = null;
+    let s = A, main = false, cible = A, tire = false, roule = false, pousse = 0, fait = false, du = false, leve = 0, muet = 0, bouge = false, premier = true, regle = -1, avant = null, halte = false;      // halte : arrêtée en route, donc 0 km/h
     const lieu = (s, o) => {
       const f = Math.min(1, Math.max(0, s / long)) * N, i = Math.min(N - 1, f | 0), u = f - i, a = R[i], b = R[i + 1];
       o.x = a.x + (b.x - a.x) * u; o.y = a.y + (b.y - a.y) * u; o.z = a.z + (b.z - a.z) * u; o.dx = a.dx + (b.dx - a.dx) * u; o.dz = a.dz + (b.dz - a.dz) * u;
@@ -365,7 +366,7 @@ export default {
       const fin = Math.round(s / ds);
       trace.geometry.setDrawRange(0, fin * 6); suivi.geometry.setDrawRange(0, (fin / 3 | 0) * 6);
       lieu(s, av); point.position.x = cx + (av.x + .33) * .128; point.position.z = (av.z - .4) * .128;
-      const v = Math.round(vitesse(s) * 3.6); dizaine.visible = v > 9; dizaine.geometry = CH[v / 10 | 0]; unite.geometry = CH[v % 10]; aiguille.rotation.y = -pencher(s);
+      const v = halte ? 0 : Math.round(vitesse(s) * 3.6); dizaine.visible = v > 9; dizaine.geometry = CH[v / 10 | 0]; unite.geometry = CH[v % 10]; aiguille.rotation.y = -pencher(s);
 
       // carnet d'entretien
       const e = Math.max(.001, leve), g = Math.max(.001, leve * ample), b = calme.matches ? .5 : (t * .7) % 1;
@@ -381,8 +382,9 @@ export default {
       if (fin) {
         let vm = 0, am = 0; for (let i = 0; i < N; i++) { vm = Math.max(vm, vit[i]); am = Math.max(am, Math.abs(pencher(i * ds))); }
         vm = Math.round(vm * 3.6); am = Math.round(am * 180 / Math.PI);
-        return { fr: `Au col\u00a0: ${nb(KM, 1, 'fr')}\u00a0km, ${vm}\u00a0km/h et ${am}° au maximum.${du ? ' Révision à prévoir.' : ''}`, en: `At the pass: ${KM}\u00a0km, ${vm}\u00a0km/h and ${am}° at most.${du ? ' Service due.' : ''}` };
+        return { fr: `Au col\u00a0: ${nb(KM, 1, 'fr')}\u00a0km, ${vm}\u00a0km/h et ${am}° au maximum.${du ? ' Révision à prévoir.' : ''}`, en: `At the pass: ${KM}\u00a0km, top speed ${vm}\u00a0km/h, max lean ${am}°.${du ? ' Service due.' : ''}` };
       }
+      if (halte) return { fr: `Arrêt à ${nb(x, 2, 'fr')}\u00a0km.${du ? ' Révision à prévoir.' : ''}`, en: `Stopped at ${nb(x, 2, 'en')}\u00a0km.${du ? ' Service due.' : ''}` };
       return { fr: `${nb(x, 2, 'fr')}\u00a0km, ${v}\u00a0km/h, ${g < 3 ? 'moto droite' : `inclinée de ${g}° à ${a > 0 ? 'droite' : 'gauche'}`}.${du ? ' Révision à prévoir.' : ''}`, en: `${nb(x, 2, 'en')}\u00a0km, ${v}\u00a0km/h, ${g < 3 ? 'upright' : `leaning ${g}° ${a > 0 ? 'right' : 'left'}`}.${du ? ' Service due.' : ''}` };
     };
     // Pendant le trajet, les mesures changent chaque seconde : elles s'affichent sans être lues par les lecteurs d'écran.
@@ -417,8 +419,8 @@ export default {
         poser(t); m.visible = !premier; premier = false;    // absente de la carte d'ombres de contact, calculée après le premier appel
       },
       agir(id, v) {
-        const reprise = main; prendre();
-        if (id === 'rouler') { if (roule) { cible = s; rouler(false); muet = 0; bouge = true; return; }
+        const reprise = main; prendre(); if (id !== 'reviser') halte = false;
+        if (id === 'rouler') { if (roule) { halte = true; cible = s; rouler(false); muet = 0; bouge = true; return; }
           if (!reprise || s > Z - .01) s = cible = A;     // nouvelle sortie : on repart du garage
           rouler(true); dire({ fr: `Départ\u00a0: temps accéléré ${VITE}\u00a0fois.`, en: `Off you go: time runs ${VITE} times faster.` }, calme.matches ? 0 : 2); }
         else if (id === 'avancer') { rouler(false); cible = borne(A + v * 1000 / ECH); regle = Math.round(v * 100) / 100; bouge = true; muet = Math.min(muet, .1); }
@@ -426,11 +428,11 @@ export default {
         else dire(fait ? { fr: 'La révision est déjà notée au carnet.', en: 'The service is already in the log.' } : { fr: `Rien à noter\u00a0: le rappel arrive après ${nb(REVISION, 1, 'fr')}\u00a0km de route.`, en: `Nothing to log yet: the reminder comes after ${REVISION}\u00a0km.` }, 3);
       },
       toucher(piece, p, phase, id = 0) {
-        if (phase === 'bas') { avant = { main, cible, roule, ...avant, id }; prendre(); rouler(false); cible = s; tire = true; if (piece === m) return; }
+        if (phase === 'bas') { avant = { main, cible, roule, halte, ...avant, id }; prendre(); halte = false; rouler(false); cible = s; tire = true; if (piece === m) return; }
         else if (avant?.id !== id) return;                 // le dernier doigt posé compte seul
         if (phase === 'annule') {                          // c'était un défilement de page : la moto reprend ce qu'elle faisait
           const a = avant; tire = false; avant = null; if (!a.main) return this.repos();
-          cible = a.cible; rouler(a.roule); bouge = true; return;
+          cible = a.cible; halte = a.halte; rouler(a.roule); bouge = true; return;
         }
         if (phase === 'haut') { tire = false; avant = null; muet = Math.min(muet, .3); bouge = true; return; }
         if (!p) return;
@@ -439,11 +441,11 @@ export default {
       },
       touche(code, bas) {                                  // flèches gauche et droite : reculer, avancer
         const d = { ArrowRight: 1, ArrowLeft: -1 }[code]; if (!d) return false;
-        if (bas) { rouler(false); cible = s; pousse = d; } else if (pousse === d) { pousse = 0; bouge = true; }
+        if (bas) { rouler(false); halte = false; cible = s; pousse = d; } else if (pousse === d) { pousse = 0; bouge = true; }
         return true;
       },
       repos() {
-        rouler(false); main = tire = du = fait = false; avant = null; pousse = muet = 0; s = cible = A; regle = -1;
+        rouler(false); main = tire = du = fait = halte = false; avant = null; pousse = muet = 0; s = cible = A; regle = -1;
         k.regler('avancer', { valeur: 0 }); k.dire(null);
       },
     };

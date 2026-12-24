@@ -5,6 +5,7 @@
 // Types de commande : bouton | bascule (vrai/faux) | choix (options: [{v, fr, en}]) | curseur (min, max, pas, valeur).
 export function creerEssais(lots, reveiller) {
   const petit = matchMedia('(max-width:860px),(max-height:500px)');              // téléphone, debout ou couché : les commandes vont dans le texte
+  const large = matchMedia('(min-width:861px) and (min-height:720px)');
   let lg = 'fr', actif = null, cache = false;
   const el = (nom, props = {}, ...enfants) => { const e = Object.assign(document.createElement(nom), props); e.append(...enfants); return e; };
 
@@ -25,18 +26,21 @@ export function creerEssais(lots, reveiller) {
         o.e = el('label', { className: 'curseur' }, o.nom = el('span'), o.i);
       } else {
         o.e = o.nom = el('button', { type: 'button' }); if (c.type === 'bascule') o.e.setAttribute('aria-pressed', !!c.valeur);
-        o.e.onclick = () => { if (c.type !== 'bascule') return agir(c.id); const v = o.e.getAttribute('aria-pressed') !== 'true'; o.e.setAttribute('aria-pressed', v); agir(c.id, v); };
+        // Double-clic sur un bouton dont le mot vient de changer (« Écouter » devenu « Arrêter ») : le second clic visait l'ancien mot, on l'ignore
+        o.e.onclick = ev => { const nom = o.nom.textContent; if (ev.detail > 1 && nom !== o.lu && ev.timeStamp - o.a < 400) return; o.lu = nom; o.a = ev.timeStamp; if (c.type !== 'bascule') return agir(c.id); const v = o.e.getAttribute('aria-pressed') !== 'true'; o.e.setAttribute('aria-pressed', v); agir(c.id, v); };
       }
       barre.append(o.e);
     }
     const boite = el('section', { className: 'essai' }, titre, dit, barre); boite.dataset.essai = p.def.id; boite.style.setProperty('--teinte', p.def.accent);
     // Au clavier, on peut entrer dans le panneau d'un projet qui n'est pas encore à l'écran : la page y va.
     boite.addEventListener('focusin', () => { if (!petit.matches && !boite.classList.contains('ici')) boite.closest('.s3d').scrollIntoView(); });
+    // Au départ, sur grand écran, `essai.invite` dit que la maquette elle-même se clique
+    const ecrireDit = () => { const i = !mot && large.matches && E.invite; dit.classList.toggle('invite', !!i); dit.textContent = (mot || i)?.[lg] || ''; }; large.addEventListener('change', ecrireDit);
     // Message lu à l'écran et par les lecteurs d'écran : k.dire({fr, en}) ; k.regler(id, {fr, en, actif, valeur}) change une commande.
-    p.dire = m => { mot = m; dit.textContent = m ? m[lg] : ''; };
+    p.dire = m => { mot = m; ecrireDit(); };
     p.regler = (id, r) => { const o = C[id]; if (r.fr) { o.t = r; o.nom.textContent = r[lg]; } if ('actif' in r) (o.opts ? o.opts.map(q => q.r) : [o.i || o.e]).forEach(x => x.disabled = !r.actif);
       if ('valeur' in r) { if (o.i) o.i.value = r.valeur; else if (o.opts) o.opts.forEach(q => q.r.checked = q.x.v === r.valeur); else o.e.setAttribute('aria-pressed', r.valeur); } };
-    const ecrire = () => { titre.textContent = E.titre[lg]; boite.setAttribute('aria-label', E.titre[lg]); dit.textContent = mot ? mot[lg] : ''; for (const o of Object.values(C)) { o.nom.textContent = o.t[lg]; o.opts?.forEach(q => q.s.textContent = q.x[lg]); } };
+    const ecrire = () => { titre.textContent = E.titre[lg]; boite.setAttribute('aria-label', E.titre[lg]); ecrireDit(); for (const o of Object.values(C)) { o.nom.textContent = o.t[lg]; o.opts?.forEach(q => q.s.textContent = q.x[lg]); } };
     p.essai = { boite, ecrire }; ecrire();
   }
 

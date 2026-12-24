@@ -10,7 +10,7 @@ import { TECHNOS } from './textes.js';
 const PROJETS = [
   { id: 'focale', nom: 'Focale', accent: '#ff6a2b', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'Redis', 'APISIX'] },
   { id: 'logareth', nom: 'Logareth', accent: '#12b76a', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'APISIX', 'Docker'] },
-  { id: 'atrium', nom: 'Atrium', accent: '#c2388f', stack: ['Next.js', 'React', 'NestJS', 'PostgreSQL', 'APISIX', 'Docker'] },
+  { id: 'atrium', nom: 'Atrium', accent: '#c2388f', stack: ['Next.js', 'NestJS', 'PostgreSQL', 'APISIX', 'Docker'] },
   { id: 'vinbot', nom: 'VinBOT', accent: '#2f7bff', stack: ['NestJS', 'PostgreSQL', 'Redis', 'APISIX'] },
   { id: 'ronin', nom: 'Rōnin', accent: '#f0a500', stack: ['Flutter', 'NestJS', 'PostgreSQL'] },
   { id: 'octave', nom: 'Octave', accent: '#8455e0', stack: ['Next.js', 'NestJS', 'PostgreSQL'] },
@@ -121,9 +121,9 @@ async function monter(boite, { sombre, langue, choisi, poses = [] }) {
 
   let mot = ['debut'];
   const parler = (...m) => {
-    mot = m; const q = MOTS[lg], [k, t] = m, n = projet.nom, l = projet.stack; compte.textContent = q.sur(T.filter(p => p.etat === 'loge' || p.but >= 0).length, l.length);
+    mot = m; const q = MOTS[lg], [k, t] = m, n = projet.nom, l = projet.stack; const poses = T.filter(p => p.etat === 'loge' || p.but >= 0).length; compte.textContent = q.sur(poses, l.length);
     phrase.textContent = k === 'debut' ? q.debut(doigt, n) : k === 'fin' ? q.fin(n, l.slice(0, -1).join(', ') + q.et + l.at(-1)) : q[k](t, n, projet.stack.find(x => APPUIS[t]?.includes(x)));
-    lien.hidden = k !== 'fin'; touches.forEach((b, i) => b.setAttribute('aria-pressed', T[i].but >= 0));
+    lien.hidden = poses < l.length; touches.forEach((b, i) => b.setAttribute('aria-pressed', T[i].but >= 0));
   };
   const ecrire = () => { const q = MOTS[lg]; titre.textContent = q.question(projet.nom); legende.textContent = q.legende; bRep.textContent = q.reponse; bRang.textContent = q.ranger; lien.textContent = q.voir(projet.nom); lien.href = '#' + projet.id; clavier.setAttribute('aria-label', q.clavier); boite.style.setProperty('--teinte', projet.accent); parler(...mot); };
 

@@ -38,7 +38,7 @@ export default {
     commandes: [
       { id: 'ref', type: 'choix', fr: 'Article', en: 'Item', valeur: 'tshirt', options: [
         { v: 'tshirt', fr: 'T-shirt', en: 'T-shirt' }, { v: 'chemise', fr: 'Chemise', en: 'Shirt' }, { v: 'pantalon', fr: 'Pantalon', en: 'Trousers' }, { v: 'veste', fr: 'Veste', en: 'Jacket' }] },
-      { id: 'republier', type: 'bouton', fr: 'Republier', en: 'Repost' },
+      { id: 'republier', type: 'bouton', fr: 'Republier', en: 'Relist' },
       { id: 'seuil', type: 'curseur', ...texteSeuil(SEUIL), min: 50, max: 95, pas: 5, valeur: SEUIL },
     ],
   },

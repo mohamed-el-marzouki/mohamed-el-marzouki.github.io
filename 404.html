@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="/css/style.css">
 <style>
 .perdu{min-height:100vh;min-height:100svh;display:grid;align-content:center;justify-items:start;gap:20px;padding:32px clamp(20px,7vw,120px)}
-.perdu svg{width:min(300px,70vw);height:auto}
+.perdu .nom{margin:0}.perdu .nom .prenom{position:static;width:auto;height:auto;clip-path:none}
+.perdu>svg{width:min(300px,70vw);height:auto}
 .perdu h1,.perdu p{margin:0}
 .perdu .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
 </style>
@@ -17,6 +18,7 @@
 </head>
 <body>
 <main class="perdu">
+  <a class="nom" href="/"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M3 10 16 17l13-7v15.5L24.4 28V17.6L16 22.1l-8.4-4.5V28L3 25.5z"/><path class="toit" d="M16 2.6 27.2 8.6 16 14.6 4.8 8.6z"/></svg><span><span class="prenom">Mohamed </span>El Marzouki</span></a>
   <svg viewBox="0 0 300 170" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M150 12 288 88 150 164 12 88z" stroke-dasharray="9 7"/><path d="M150 58 204 88 150 118 96 88z" opacity=".55"/></svg>
   <h1>Cette parcelle est vide</h1>
   <p>L’adresse demandée n’existe pas, ou plus. <span lang="en">This page does not exist.</span></p>

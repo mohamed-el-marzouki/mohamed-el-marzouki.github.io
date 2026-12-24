@@ -204,7 +204,7 @@ export default {
 
     // --- Zones cliquables, jamais dessinées : plus grandes que les pièces, donc faciles à toucher au doigt ---
     const invisible = new T.MeshBasicMaterial({ visible: false });
-    for (const [nom, l, h, p, x, y, pz] of [['piece', 1.7, .9, 1.7, X[0], 0, ZR], ['coffre', 1.75, 2.5, 1.8, X[1], 0, ZR], ['photos', 1.7, .8, 1.7, X[2], 0, ZR], ['paye', 1.7, .9, 1.7, X[3], 0, ZR], ['appareil', 5.8, 3.1, 2.9, CX, 0, -2.4], ['appareil', 2.6, 2.9, 1.6, LX, .2, -.6]]) {
+    for (const [nom, l, h, p, x, y, pz] of [['piece', 1.7, .9, 1.7, X[0], 0, ZR], ['coffre', 1.75, 2.5, 1.8, X[1], 0, ZR], ['photos', 1.7, .8, 1.7, X[2], 0, ZR], ['photos', 1.4, 1.6, 3.4, X[2], .1, .9], ['paye', 1.7, .9, 1.7, X[3], 0, ZR], ['appareil', 5.8, 3.1, 2.9, CX, 0, -2.4], ['appareil', 2.6, 2.9, 1.6, LX, .2, -.6]]) {
       const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(x, y + h / 2, pz); m.userData.touche = nom; k.corps.add(m);
     }
     for (const m of [piece, ...tirages]) m.userData.touche = m === piece ? 'piece' : 'photos';

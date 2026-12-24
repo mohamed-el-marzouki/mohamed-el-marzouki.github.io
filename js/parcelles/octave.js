@@ -231,7 +231,8 @@ export default {
     const annoncer = (fr, en) => { const n = suite(), a = n < 0 ? null : avec(cle(n)); k.dire({ fr: fr + (a ? ` Ensuite\u00a0: ${a.fr}.` : ''), en: en + (a ? ` Next: ${a.en}.` : '') }); };
     const vider = () => { for (const j of joues) j.t = null; };
     const zero = () => { faux = jugees = 0; etat.fill(0); lus.fill(false); mesures.fill(0); };
-    const finir = () => { enJeu = false; repere.visible = false; vider(); k.regler('gamme', { fr: 'À vous de jouer', en: 'Your turn' }); };
+    const inviter = () => k.regler('gamme', { fr: 'À vous de jouer', en: 'Your turn' });
+    const finir = () => { enJeu = false; repere.visible = false; vider(); inviter(); };
     const taire = () => { if (!lecture) return; lecture = false; for (const q of touches) q.auto = 0; k.regler('ecouter', { fr: 'Écouter', en: 'Listen' }); };
     const ecouterAir = () => {                  // « Écouter » demande du son : il s'allume avec
       if (enJeu) finir(); taire(); lacherTout(); vider(); zero(); ecrireEcran(); lecture = true; prochaine = 0; horloge = -1.4; origine = NaN; for (const q of touches) q.juste = true;
@@ -304,6 +305,10 @@ export default {
         const l = document.documentElement.lang === 'en' ? 'en' : 'fr'; if (l !== lg) { lg = l; ecrireEcran(); if (tactile) ecrirePastilles(); }
         if (pastilles.m.visible !== k.enMain) { pastilles.m.visible = !!k.enMain; ecrireEcran(); }
         if (!k.enMain) return demo(t);
+        if ((lecture || enJeu) && document.querySelector('dialog[open]')) {      // la galerie s'ouvre par-dessus : rien ne continue derrière
+          const e = enJeu; taire(); if (e) { finir(); zero(); ecrireEcran(); } vider();
+          k.dire(e ? { fr: 'Exercice arrêté.', en: 'Exercise stopped.' } : { fr: 'Lecture arrêtée.', en: 'Playback stopped.' });
+        }
         const net = calme.matches, avant = Math.floor(horloge), h = lecture && sonore && audio.state === 'running' ? audio.currentTime - origine : NaN;
         if (Math.abs(h - horloge) < .25) horloge = h;              // l'air suit l'horloge du son : une image en retard ne le ralentit pas
         else { horloge += dt; if (audio) origine = audio.currentTime - horloge; }   // sans son, au départ, ou au retour d'une pause
@@ -312,7 +317,7 @@ export default {
           const a = MORCEAUX[air], u = a.croche; derouler(a, net ? Math.floor(horloge / u) : horloge / u);
           for (let n; (n = a.notes[prochaine]) && n[0] * u < horloge + .16; prochaine++) if (sonore)    // son programmé un peu d'avance : le rythme ne dépend pas de l'image
             corde(hauteur(n[2]), (n[4] ? .2 : .4) * ((n[0] - a.levee) % a.mesure ? .85 : 1), n[4] ? .4 : .34 + n[1] * u * .7, audio.currentTime + Math.max(0, n[0] * u - horloge));
-          if (horloge > a.tour * a.tours * u + .8) { taire(); k.dire({ fr: 'À vous : les premières notes vous attendent, au ralenti.', en: 'Your turn: the first notes are waiting for you, slowed down.' }); }
+          if (horloge > a.tour * a.tours * u + .8) { taire(); inviter(); k.dire({ fr: 'Lancez «\u00a0À vous de jouer\u00a0»\u00a0: les premières notes descendront au ralenti.', en: 'Press “Your turn”: the first notes will fall slowly.' }); }
         }
         for (const q of touches) {
           const but = q.tenue ? 1 : lecture ? q.auto || 0 : 0; if (q.f === but) continue;
@@ -339,7 +344,7 @@ export default {
       },
       agir(id, v) {
         if (id === 'air') {
-          const suivait = lecture; if (enJeu) { finir(); zero(); ecrireEcran(); } air = v; if (suivait) return ecouterAir();
+          const suivait = lecture; if (enJeu) { finir(); zero(); ecrireEcran(); } air = v; inviter(); if (suivait) return ecouterAir();
           k.dire({ fr: `${TITRE[v].fr}. Écoutez, puis jouez le début.`, en: `${TITRE[v].en}. Listen, then play the opening.` });
         } else if (id === 'ecouter') {
           if (!lecture) return ecouterAir(); taire(); vider(); k.dire({ fr: 'Lecture arrêtée.', en: 'Playback stopped.' });

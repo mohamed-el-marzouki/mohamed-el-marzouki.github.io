@@ -125,7 +125,7 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
 /* À l'écran : contrastes renforcés, et feuille agrandie quand la place le permet. L'impression et le PDF ne changent pas. */
 @media screen{:root{--gris:#626b80;--or2:#8f6623}}
 @media screen and (min-width:1140px){.feuille{zoom:1.35}.barre{width:calc(210mm*1.35)}}
-@media screen and (max-width:859px){
+@media screen and (max-width:1139px){
   :root{--marge:max(20px,calc(50vw - 340px))}
   body{background:#0d1423}
   .barre{width:auto;height:auto;flex-wrap:wrap;gap:4px 16px;padding:10px var(--marge);background:#ece8dd}
@@ -191,7 +191,7 @@ h3{font:600 11.5px var(--titre);color:var(--nuit)}
   .perso li{padding-left:22px}
   .perso li::before{top:8px;width:8px;height:8px}
 }
-@media screen and (min-width:560px) and (max-width:859px){
+@media screen and (min-width:560px) and (max-width:1139px){
   .chiffres{grid-template-columns:repeat(3,1fr)}
 }
 

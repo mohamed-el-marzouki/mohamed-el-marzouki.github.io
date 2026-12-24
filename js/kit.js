@@ -31,7 +31,7 @@ C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomTo
 export const PALETTES = {
   nuit: {
     objet: { blanc: '#d2d0cc', beton: '#8b8d92', sombre: '#0b0c0e', ecran: '#12161c', plaque: '#3b3d41', socle: '#15161a', verre: '#dfe9f5' },
-    plan: { blanc: '#24272c', beton: '#1b1e22', sombre: '#0e1013', ecran: '#39404a', plaque: '#1a1c20', socle: '#15161a', verre: '#a9c4e6' },
+    plan: { blanc: '#7a828e', beton: '#262a31', sombre: '#0e1013', ecran: '#14181e', plaque: '#1a1c20', socle: '#15161a', verre: '#a9c4e6' },
     pas: 16.5, verreA: .1, trait: '#e8ebee', traitA: .5, encre: '#f1efe9', fond: '#0c0d0f', sol: '#494b50', reflet: .5, rugosite: .5, ombre: .05, ambiance: .3,
     cle: '#fff5ea', cleI: 4.3, cleAz: -84, cleEl: 49, flou: 1.9, contre: '#a9c1ea', contreI: 1.5, ciel: '#8fa0bd', cielI: .16, env: .9, filet: .8, halo: .036, accent: .3, diffus: .55, lueur: .016,
   },
