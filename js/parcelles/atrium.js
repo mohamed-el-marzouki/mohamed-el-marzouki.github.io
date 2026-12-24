@@ -9,25 +9,25 @@ const MAX = 2, FILE = 6;                                                 // caps
 
 // Les six services : place du pavillon, hauteur du muret, dessin de l'enseigne.
 const SERVICES = [
-  { x: -4.45, z: 2.15, h: .35, d: 'organigramme', fr: 'l’organigramme', en: 'the org chart' },
-  { x: -4.45, z: -1.35, h: .7, d: 'agenda', fr: 'l’agenda', en: 'the calendar' },
-  { x: -2.15, z: -4.6, h: 1, d: 'projets', fr: 'les projets', en: 'the projects' },
-  { x: 2.15, z: -4.6, h: 1, d: 'rapports', fr: 'les rapports', en: 'the reports' },
-  { x: 4.45, z: -1.35, h: .7, d: 'comptes', fr: 'les comptes rendus', en: 'the activity logs' },
-  { x: 4.45, z: 2.15, h: .35, d: 'formulaires', fr: 'les formulaires', en: 'the forms' },
+  { x: -4.45, z: 2.15, h: .35, d: 'projets', fr: 'le module Projets', en: 'the Projects module' },
+  { x: -4.45, z: -1.35, h: .7, d: 'taches', fr: 'le module Tâches', en: 'the Tasks module' },
+  { x: -2.15, z: -4.6, h: 1, d: 'agenda', fr: 'le module Agenda', en: 'the Calendar module' },
+  { x: 2.15, z: -4.6, h: 1, d: 'rapports', fr: 'le module Rapports', en: 'the Reports module' },
+  { x: 4.45, z: -1.35, h: .7, d: 'calculs', fr: 'le module Calculs', en: 'the Calculations module' },
+  { x: 4.45, z: 2.15, h: .35, d: 'temps', fr: 'le module Temps', en: 'the Time module' },
 ];
-const [ORGA, AGENDA, PROJETS, RAPPORTS, COMPTES, FORMS] = [0, 1, 2, 3, 4, 5];
+const [PROJETS, TACHES, AGENDA, RAPPORTS, CALCULS, TEMPS] = [0, 1, 2, 3, 4, 5];
 // Les trois demandes : services visités (choix de démonstration), case de l'écran, ce qui est dit à chaque passage.
 const DEMANDES = {
-  rdv: { par: [ORGA, AGENDA], fr: 'Rendez-vous posé.', en: 'Meeting booked.', part: { fr: 'Rendez-vous : la capsule part vers la passerelle.', en: 'Meeting: the capsule heads for the gateway.' },
-    dit: [{ fr: 'Organigramme : la bonne équipe est trouvée.', en: 'Org chart: the right team is found.' }, { fr: 'Agenda : le créneau est réservé.', en: 'Calendar: the slot is booked.' }] },
-  compte: { par: [FORMS, PROJETS, COMPTES], fr: 'Compte rendu enregistré.', en: 'Report filed.', part: { fr: 'Compte rendu : la capsule part vers la passerelle.', en: 'Activity report: the capsule heads for the gateway.' },
-    dit: [{ fr: 'Formulaires : le bon modèle est ouvert.', en: 'Forms: the right template is open.' }, { fr: 'Projets : le compte rendu est rattaché à son projet.', en: 'Projects: the report is linked to its project.' }, { fr: 'Comptes rendus : le texte est rangé.', en: 'Activity logs: the text is filed.' }] },
-  projet: { par: [PROJETS, AGENDA, RAPPORTS], fr: 'Projet à jour.', en: 'Project up to date.', part: { fr: 'Suivi de projet : la capsule part vers la passerelle.', en: 'Project tracking: the capsule heads for the gateway.' },
-    dit: [{ fr: 'Projets : les étapes sont retrouvées.', en: 'Projects: the steps are found.' }, { fr: 'Agenda : les prochaines dates sont ajoutées.', en: 'Calendar: the next dates are added.' }, { fr: 'Rapports : l’avancement est tracé.', en: 'Reports: the progress is charted.' }] },
+  tache: { par: [PROJETS, TACHES], fr: 'La tâche a avancé.', en: 'Task moved forward.', part: { fr: 'Tâche : la capsule part vers la passerelle.', en: 'Task: the capsule heads for the gateway.' },
+    dit: [{ fr: 'Projets : le bon projet est ouvert.', en: 'Projects: the right project is open.' }, { fr: 'Tâches : la tâche passe dans la colonne suivante.', en: 'Tasks: the task moves to the next column.' }] },
+  temps: { par: [TEMPS, AGENDA, CALCULS], fr: 'Feuille de temps à jour.', en: 'Timesheet up to date.', part: { fr: 'Feuille de temps : la capsule part vers la passerelle.', en: 'Timesheet: the capsule heads for the gateway.' },
+    dit: [{ fr: 'Feuilles de temps : les heures sont saisies.', en: 'Timesheets: the hours are entered.' }, { fr: 'Agenda : les jours travaillés sont vérifiés.', en: 'Calendar: the working days are checked.' }, { fr: 'Calculs : les totaux se font tout seuls.', en: 'Calculations: the totals add up on their own.' }] },
+  projet: { par: [AGENDA, TACHES, RAPPORTS], fr: 'Projet à jour.', en: 'Project up to date.', part: { fr: 'Suivi de projet : la capsule part vers la passerelle.', en: 'Project tracking: the capsule heads for the gateway.' },
+    dit: [{ fr: 'Agenda : les échéances sont relues.', en: 'Calendar: the deadlines are checked.' }, { fr: 'Tâches : les tâches finies sont comptées.', en: 'Tasks: the finished tasks are counted.' }, { fr: 'Rapports : l’avancement est tracé.', en: 'Reports: the progress is charted.' }] },
 };
-const SORTES = Object.keys(DEMANDES), NB = { fr: ['', 'Un service a', 'Deux services ont', 'Trois services ont'], en: ['', 'One service', 'Two services', 'Three services'] };
-const COUPER = { fr: 'Couper l’agenda', en: 'Shut the calendar' };
+const SORTES = Object.keys(DEMANDES), NB = { fr: ['', 'Un module a', 'Deux modules ont', 'Trois modules ont'], en: ['', 'One module', 'Two modules', 'Three modules'] };
+const COUPER = { fr: 'Couper le module Tâches', en: 'Shut off the Tasks module' };
 const etroit = matchMedia('(max-width:860px) and (min-height:501px)');
 
 export default {
@@ -35,14 +35,14 @@ export default {
   etiquettes: [
     { p: [1.7, -.4, 6.05], plan: [0, 0, 5.95], fr: 'Un seul écran', en: 'A single screen' },
     { p: [.55, 1.25, -2.05], plan: [0, 0, -2.3], fr: 'Passerelle', en: 'Gateway' },
-    { p: [5.5, 1.7, -2.2], plan: [5.3, 0, 1.15], cote: 1, fr: 'Un service par fonction', en: 'One service per feature' },
+    { p: [5.5, 1.7, -2.2], plan: [5.3, 0, 1.15], cote: 1, fr: 'Un module par fonction', en: 'One module per feature' },
   ],
   essai: {
-    titre: { fr: 'Suivez une demande, d’un service à l’autre', en: 'Follow a request from one service to the next' },
+    titre: { fr: 'Suivez une demande, d’un module à l’autre', en: 'Follow a request from one module to the next' },
     get cadre() { return { c: [0, 1.15, -.3], az: 13, el: 33, f: 26, l: etroit.matches ? 14.4 : 12.8, h: 9.2 }; },      // au téléphone, un peu plus d'air
     commandes: [
-      { id: 'rdv', type: 'bouton', fr: 'Rendez-vous', en: 'Meeting' },
-      { id: 'compte', type: 'bouton', fr: 'Compte rendu', en: 'Activity report' },
+      { id: 'tache', type: 'bouton', fr: 'Tâche', en: 'Task' },
+      { id: 'temps', type: 'bouton', fr: 'Feuille de temps', en: 'Timesheet' },
       { id: 'projet', type: 'bouton', fr: 'Projet', en: 'Project' },
       { id: 'couper', type: 'bouton', ...COUPER },
     ],
@@ -65,19 +65,22 @@ export default {
 
     // ---- dessins des enseignes, dans une feuille de 1,5 x 1,25 : traits fixes, pièce de couleur, et sa pose (n : passages, q : 0 → 1 pendant l'animation)
     const saut = q => Math.sin(PI * borne(q)), entre = (a, b, q) => a + (b - a) * doux(q);
-    const CASES = [[1, 1], [2, 2], [3, 0], [0, 2], [2, 0], [1, 2]], COL = [[-.5, -.42], [0, -.08], [.5, -.08]];
+    const CASES = [[1, 1], [2, 2], [3, 0], [0, 2], [2, 0], [1, 2]], COL = [[-.5, -.42], [0, -.08], [.5, -.08]], ETAPES = [[-.3, .48], [-.08, .16], [.16, -.16], [.4, -.48]], OPS = [[-.38, .32], [.38, .32], [-.38, -.32], [.38, -.32]];
     // ep, em : épaisseur des traits fixes et de la pièce de couleur sur le pavillon ; sous : hauteur de la pile sous la feuille
     const DESSINS = {
       agenda: { ep: .07, em: .12, f: [rect(0, .52, 1.56, .24), ...suite(12, i => rect((i % 4 - 1.5) * .39, .19 - (i / 4 | 0) * .34, .27, .24))], a: rect(0, 0, .37, .33),
         pose(m, n, q) { const a = CASES[(n + 5) % 6], b = CASES[n % 6]; m.position.set((entre(a[0], b[0], q) - 1.5) * .39, .19 - entre(a[1], b[1], q) * .34, .12 * saut(q)); } },
-      projets: { ep: .13, em: .17, f: [...[-.5, 0, .5].map(x => rect(x, .64, .44, .26)), ...[[-.5, .26], [-.5, -.08], [0, .26], [.5, .26]].map(([x, y]) => rect(x, y, .44, .28))], a: rect(0, 0, .44, .28),
+      taches: { ep: .13, em: .17, f: [...[-.5, 0, .5].map(x => rect(x, .64, .44, .26)), ...[[-.5, .26], [-.5, -.08], [0, .26], [.5, .26]].map(([x, y]) => rect(x, y, .44, .28))], a: rect(0, 0, .44, .28),
         pose(m, n, q) { const a = COL[(n + 2) % 3], b = COL[n % 3]; m.position.set(entre(a[0], b[0], q), entre(a[1], b[1], q), .12 * saut(q)); } },
-      comptes: { ep: .05, em: .1, sous: .1, f: [.36, -.04, -.44].flatMap(y => [cadre(-.5, y, .33, .33, .06), rect(.24, y, .86, .13)]), a: poly([[-.2, .03], [-.11, .12], [-.03, .03], [.19, .27], [.28, .18], [-.03, -.16]]),
-        pose(m, n, q) { m.position.set(-.5, [.36, -.04, -.44][n % 3], .02); m.scale.setScalar(.2 + .8 * doux(q, 0, .6) + .35 * saut(q)); } },
-      organigramme: { ep: .17, em: .22, f: [rect(0, .42, .66, .38), rect(0, .16, .07, .16), rect(0, .06, 1.13, .07), ...[-.53, 0, .53].flatMap(x => [rect(x, -.03, .07, .14), rect(x, -.28, .42, .38)])], a: rect(0, 0, .43, .39),
-        pose(m, n, q) { const X = [-.53, 0, .53], a = X[(n + 2) % 3], b = X[n % 3]; m.position.set(entre(a, b, q), -.28, .01 + .1 * saut(q)); } },
-      formulaires: { ep: .08, em: .2, f: [cadre(0, .42, 1.54, .36, .06), rect(-.36, .42, .6, .12), cadre(0, -.02, 1.54, .36, .06)], a: rect(0, 0, .86, .32),
-        pose(m, n, q) { m.position.set(.34, -.46, -.12 * saut(q * 2)); } },
+      // un planning : des barres en escalier, la barre de couleur descend d'étape en étape
+      projets: { ep: .1, em: .16, f: [...ETAPES.map(([x, y]) => rect(x, y, .62, .2)), rect(-.72, 0, .06, 1.24)], a: rect(0, 0, .62, .21),
+        pose(m, n, q) { const a = ETAPES[(n + 3) % 4], b = ETAPES[n % 4]; m.position.set(entre(a[0], b[0], q), entre(a[1], b[1], q), .01 + .12 * saut(q)); } },
+      // les quatre opérations, et un cadre qui passe de l'une à l'autre
+      calculs: { ep: .13, em: .17, f: [rect(-.38, .32, .4, .11), rect(-.38, .32, .11, .4), rect(.38, .32, .4, .11), trait(-.52, -.46, -.24, -.18, .11), trait(-.52, -.18, -.24, -.46, .11), rect(.38, -.24, .4, .1), rect(.38, -.42, .4, .1)], a: cadre(0, 0, .7, .6, .07),
+        pose(m, n, q) { const a = OPS[(n + 3) % 4], b = OPS[n % 4]; m.position.set(entre(a[0], b[0], q), entre(a[1], b[1], q), .12 * saut(q)); } },
+      // une feuille sous une pince, avec un cadran : l'aiguille avance d'un quart à chaque passage
+      temps: { ep: .06, em: .13, sous: .1, f: [anneau(.6, .5), ...suite(12, i => { const a = i * PI / 6, r = i % 3 ? .43 : .38; return trait(Math.sin(a) * r, Math.cos(a) * r, Math.sin(a) * .47, Math.cos(a) * .47, i % 3 ? .035 : .06); }), rect(0, .12, .08, .3)], a: poly([[-.055, -.1], [-.055, .36], [0, .44], [.055, .36], [.055, -.1]]),
+        pose(m, n, q) { m.position.set(0, 0, .02); m.rotation.z = -PI / 2 * (n + doux(q)); } },
       rapports: { ep: .24, em: .3, haut: 1.5, f: [rect(0, -.6, 1.5, .07), rect(-.55, -.36, .29, .42), rect(-.18, -.2, .29, .74), rect(.19, -.28, .29, .58)], a: rect(0, .5, .29, 1),
         pose(m, n, q, h = 1) { m.position.set(.56, -.565, .01); m.scale.set(1, .05 + entre(0, [1.08, .9, 1][n % 3] * h, q), 1); } },
     };
@@ -171,8 +174,8 @@ export default {
     // l'écran : bandeau, menu, et trois cases qui attendent leur réponse
     const ecran = new T.Group(); ecran.position.set(...G); ecran.rotation.x = -INC; k.corps.add(ecran);
     const surE = (f, m, h = .015) => k.fixe(incl(relief(f, h).translate(0, 0, .062)), m, G, undefined, SANS), XP = [-.79, .15, 1.09], YP = .74;
-    surE([rect(-1.02, 1.5, .8, .1), rect(1.2, 1.5, .4, .1)], 'blanc'); surE([rect(-1.4, .9, .012, 1.4), ...suite(5, i => rect(-1.4, 1.2 - i * .2, .1, .1)), ...XP.map(x => cadre(x, YP, .88, 1.1, .02)), ...XP.map(x => rect(x - .16, YP + .42, .42, .06))], 'beton'); surE([rect(-1.4, 1.5, .12, .12)], 'accent');
-    const cases = ['agenda', 'comptes', 'rapports'].map((nom, i) => {
+    surE([rect(-1.02, 1.5, .8, .1), rect(1.2, 1.5, .4, .1)], 'blanc'); surE([rect(-1.4, .82, .012, 1.24), ...suite(5, i => rect(-1.4, 1.2 - i * .2, .1, .1)), ...XP.map(x => cadre(x, YP, .88, 1.1, .02)), ...XP.map(x => rect(x - .16, YP + .42, .42, .06))], 'beton'); surE([rect(-1.4, 1.5, .12, .12)], 'accent');
+    const cases = ['taches', 'temps', 'rapports'].map((nom, i) => {
       const d = DESSINS[nom], g = new T.Group(), fond = k.piece(relief(d.f, .03), 'blanc'), motif = k.piece(relief(d.a, .09), 'accent', SANS);
       fond.castShadow = motif.castShadow = false; g.add(fond, motif); g.position.set(XP[i], YP - .1, .065); ecran.add(g);
       const attente = k.piece(relief(suite(3, j => rect((j - 1) * .17, 0, .1, .1)), .02), 'beton', SANS); attente.castShadow = false; attente.position.set(XP[i], YP - .1, .065); ecran.add(attente);
@@ -219,7 +222,7 @@ export default {
         let port, i = c.place;
         if (c.etat === 'bouche') { port = c.p < 0 ? ENTREE : c.p; const L = libres(); if (!L.length) continue; i = L.reduce((a, b) => Math.abs(tour(ANGLES[port] - b * PI / 4 - theta)) < Math.abs(tour(ANGLES[port] - a * PI / 4 - theta)) ? b : a); }
         else if (!c.reste.length) port = SORTIE;
-        else { port = c.reste.find(p => !pav[p].coupe); if (port !== undefined && !pav[port].libre) continue; if (port === undefined) { if (!c.dit) { c.dit = true; const s = pav[c.reste[0]].s; if (c.main) { muet = 2; k.dire({ fr: `La capsule attend dans la passerelle : il manque ${s.fr}. Rouvrez la vanne.`, en: `The capsule waits in the gateway: it needs ${s.en}. Reopen the valve.` }); } } continue; } }
+        else { port = c.reste.find(p => !pav[p].coupe); if (port !== undefined && !pav[port].libre) continue; if (port === undefined) { if (!c.dit) { c.dit = true; const s = pav[c.reste[0]].s; if (c.main) { muet = 2; k.dire({ fr: `La capsule attend dans la passerelle : il manque ${s.fr}. Rouvrez la vanne.`, en: `The capsule waits in the gateway: ${s.en} is shut off. Reopen the valve.` }); } } continue; } }
         const d = tour(ANGLES[port] - i * PI / 4 - theta); op = { c, port, i, de: theta, d, dur: .12 + Math.abs(d) / 4.6, a: 0 }; vise = port; if (c.etat === 'bouche') c.place = i; else if (port < 6) pav[port].libre = false; return;
       }
     };
@@ -279,12 +282,12 @@ export default {
     const attente = F => { const l = capsules.filter(c => c.actif && c.main && c.reste.some(i => F.includes(i))).sort((a, b) => a.rang - b.rang); if (l.length) suivie = l[0]; muet = 1; return l.length; };
     const vanne = i => {
       prendre(); const x = pav[i], n = x.coupe ? attente([i]) : 0, vide = !capsules.some(c => c.actif && c.main); x.coupe = !x.coupe; boutonVanne(); if (x.coupe) { muet = 2.4; capsules.forEach(c => c.dit = false); }
-      k.dire(x.coupe ? vide ? { fr: `Vanne fermée sur ${x.s.fr}. Envoyez une demande : les autres services continuent.`, en: `Valve shut on ${x.s.en}. Send a request: the other services keep running.` }
-        : { fr: `Vanne fermée sur ${x.s.fr}. Les autres services continuent.`, en: `Valve shut on ${x.s.en}. The other services keep running.` }
+      k.dire(pav.every(v => v.coupe) ? { fr: 'Tous les modules sont coupés. Rouvrez une vanne pour relancer.', en: 'Every module is shut off. Reopen a valve to get going again.' } : x.coupe ? vide ? { fr: `Vanne fermée sur ${x.s.fr}. Envoyez une demande : les autres modules continuent.`, en: `Valve closed on ${x.s.en}. Send a request: the other modules keep running.` }
+        : { fr: `Vanne fermée sur ${x.s.fr}. Les autres modules continuent.`, en: `Valve closed on ${x.s.en}. The other modules keep running.` }
         : { fr: `Vanne rouverte sur ${x.s.fr}.${['', ' La demande repart.'][n] ?? ' Les demandes repartent.'}`, en: `Valve reopened on ${x.s.en}.${['', ' The request moves on.'][n] ?? ' The requests move on.'}` });
     };
     const couper = () => {
-      const F = pav.map((x, i) => i).filter(i => pav[i].coupe); if (F.length < 2) return vanne(F[0] ?? AGENDA);
+      const F = pav.map((x, i) => i).filter(i => pav[i].coupe); if (F.length < 2) return vanne(F[0] ?? TACHES);
       const n = attente(F); F.forEach(i => pav[i].coupe = false); boutonVanne(); k.dire(n ? { fr: 'Toutes les vannes sont rouvertes. Ce qui attendait repart.', en: 'All valves are open again. Whatever was waiting moves on.' } : { fr: 'Toutes les vannes sont rouvertes.', en: 'All valves are open again.' });
     };
     const conseil = m => { if (agi) muet = 2.4; else { k.enMain = false; info = 7; } k.dire(m); };                     // un simple mot : la démonstration garde la main
@@ -311,7 +314,7 @@ export default {
         if (phase === 'haut') {
           const { nom } = appui;
           if (nom === 'guichet') envoyer(SORTES[prochain++ % 3]);
-          else if (nom === 'passerelle') conseil({ fr: 'La passerelle lit chaque demande et l’envoie au bon service.', en: 'The gateway reads each request and sends it to the right service.' });
+          else if (nom === 'passerelle') conseil({ fr: 'La passerelle lit chaque demande et l’envoie au bon module.', en: 'The gateway reads each request and sends it to the right module.' });
           else vanne(nom);
         }
         appui = null;
