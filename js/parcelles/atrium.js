@@ -39,7 +39,7 @@ export default {
   ],
   essai: {
     titre: { fr: 'Suivez une demande, d’un module à l’autre', en: 'Follow a request from one module to the next' },
-    invite: { fr: 'Cliquez un module pour couper sa vanne, puis envoyez une demande.', en: 'Click a module to close its valve, then send a request.' },
+    invite: { fr: 'Cliquez sur un module pour couper sa vanne, puis envoyez une demande.', en: 'Click a module to close its valve, then send a request.' },
     get cadre() { return { c: [0, 1.15, -.3], az: 13, el: 33, f: 26, l: etroit.matches ? 14.4 : 12.8, h: 9.2 }; },      // au téléphone, un peu plus d'air
     commandes: [
       { id: 'tache', type: 'bouton', fr: 'Tâche', en: 'Task' },
@@ -215,7 +215,7 @@ export default {
     const rentrer = c => {                           // la réponse arrive : la case de l'écran se remplit
       c.actif = false; const e = cases[SORTES.indexOf(c.q)], D = DEMANDES[c.q], n = D.par.length; e.plein = c.main || !capsules.some(o => o.actif && o.main && o.q === c.q); e.n++; e.q = 0;
       if (c === suivie) suivie = capsules.filter(o => o.actif && o.main).sort((a, b) => a.rang - b.rang)[0] || null;
-      if (c.main) { muet = 0; k.dire({ fr: `${D.fr} ${NB.fr[n]} travaillé, vous n’avez vu qu’un écran.`, en: `${D.en} ${NB.en[n]} worked, you only saw one screen.` }); }
+      if (c.main) { muet = 0; k.dire({ fr: `${D.fr} ${NB.fr[n]} travaillé, vous n’avez vu qu’un écran.`, en: `${D.en} ${NB.en[n]} worked, but you only saw one screen.` }); }
     };
     const choisir = () => {                          // le plateau sert une capsule à la fois, la plus ancienne d'abord
       const l = capsules.filter(c => c.actif && (c.etat === 'bouche' || c.etat === 'posee')).sort((a, b) => a.rang - b.rang);

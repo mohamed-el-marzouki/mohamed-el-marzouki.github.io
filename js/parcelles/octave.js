@@ -244,7 +244,7 @@ export default {
       if (!r.justes) return k.dire({ fr: 'Bilan\u00a0: aucune note juste. Jouez chaque touche quand son bloc atteint la ligne.', en: 'Result: no correct note. Play each key when its block reaches the line.' });
       const f = faux ? { fr: `, ${faux} fausse${faux > 1 ? 's' : ''}`, en: `, ${faux} wrong` } : { fr: '', en: '' };
       k.dire({
-        fr: `Bilan\u00a0: ${r.justes} note${r.justes > 1 ? 's' : ''} sur ${combien()}${f.fr}. Justesse ${pc(0)}\u00a0%, ${r.vitesse ? `tempo ${pc(1)}\u00a0% (${r.vitesse}\u00a0à la minute pour\u00a060)` : 'tempo non mesuré'}, rythme ${pc(2)}\u00a0% (écart moyen ${r.ecart}\u00a0ms).`,
+        fr: `Bilan\u00a0: ${r.justes} note${r.justes > 1 ? 's' : ''} sur ${combien()}${f.fr}. Justesse ${pc(0)}\u00a0%, ${r.vitesse ? `tempo ${pc(1)}\u00a0% (${r.vitesse}\u00a0notes par minute, objectif\u00a060)` : 'tempo non mesuré'}, rythme ${pc(2)}\u00a0% (écart moyen ${r.ecart}\u00a0ms).`,
         en: `Result: ${r.justes} of ${combien()} notes${f.en}. Accuracy ${pc(0)}%, ${r.vitesse ? `tempo ${pc(1)}% (${r.vitesse} per minute, target 60)` : 'tempo not measured'}, rhythm ${pc(2)}% (${r.ecart} ms off on average).`,
       });
     };

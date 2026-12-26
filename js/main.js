@@ -1,4 +1,4 @@
-import { EN, MOTS, TECHNOS, GALERIES } from './textes.js';
+import { EN, MOTS, TECHNOS, GALERIES, TAILLES } from './textes.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], racine = document.documentElement;
 const lire = k => { try { return localStorage.getItem(k); } catch { return null; } }, garder = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
 // Une adresse en ?lang=en ouvre directement la version anglaise, et le choix est gardé
@@ -18,7 +18,7 @@ function traduire() {
   $$('[data-i]').forEach(e => { const v = EN[e.dataset.i]; e.innerHTML = langue === 'fr' || !v ? FR[e.dataset.i] : Array.isArray(v) ? v.map(x => `<li>${x}</li>`).join('') : v; });
   const b = $('#langue'), m = MOTS[langue]; b.textContent = langue === 'fr' ? 'EN' : 'FR'; b.lang = langue === 'fr' ? 'en' : 'fr'; b.ariaLabel = langue === 'fr' ? 'Switch to English' : 'Passer en français';
   $('#theme').ariaLabel = m.theme; document.title = m.titre; $('#reperes').ariaLabel = m.vue; $('.portrait').alt = m.portrait;
-  $$('.ecrans').forEach(e => { const g = GALERIES[e.dataset.projet]; e.innerHTML = `<i>${g.vues.slice(0, 3).map(v => `<img src="assets/ecrans/${v[0]}-mini.webp" alt="" width="92" height="54" loading="lazy">`).join('')}</i>${g.recit ? m.etude : m.ecrans}`; });
+  $$('.ecrans').forEach(e => { const g = GALERIES[e.dataset.projet]; e.innerHTML = `<i>${g.vues.slice(0, 3).map(v => `<img src="assets/ecrans/${v[0]}-mini.webp" alt="" width="92" height="54" loading="lazy">`).join('')}</i>${g.recit ? m.etude : m.ecrans}<span class="vh"> ${g.nom}</span>`; });
   const n = langue === 'fr' ? 0 : 1;
   $('#technos').innerHTML = TECHNOS.map(([t, l]) => `<div><h3>${t[n]}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
   ecrirePause(); scene?.langue(langue, m.libre); petites.forEach(p => p.langue(langue));
@@ -48,10 +48,11 @@ const compter = () => { rang = Math.round(bande.scrollLeft / (bande.clientWidth 
 $$('.ecrans').forEach(b => b.onclick = () => {
   const g = GALERIES[b.dataset.projet], n = langue === 'fr' ? 1 : 2;
   $('#gTitre').textContent = g.nom;
-  bande.innerHTML = g.vues.map(v => `<figure><a href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-label="${MOTS[langue].agrandir}${v[n]}"><img src="assets/ecrans/${v[0]}.webp" alt=""></a><figcaption>${v[n]}<a class="loupe" href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">${MOTS[langue].loupe}</a></figcaption></figure>`).join('');
+  bande.innerHTML = g.vues.map(v => { const [l, h] = TAILLES[v[0]] || [924, 540]; return `<figure style="--l:${l};--h:${h}"><a href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-label="${MOTS[langue].agrandir}${v[n]}"><img src="assets/ecrans/${v[0]}.webp" alt=""></a><figcaption>${v[n]}<a class="loupe" href="assets/ecrans/${v[0]}.webp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">${MOTS[langue].loupe}</a></figcaption></figure>`; }).join('');
   $('#gRecit').innerHTML = (g.recit?.[langue] || []).map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('');
   gal.classList.toggle('recit', !!g.recit); $('.gNav').hidden = g.vues.length < 2;
   gal.showModal(); gal.scrollTop = 0; bande.scrollLeft = 0; compter();
+  bande.querySelectorAll('figure').forEach(f => f.classList.toggle('pleine', f.querySelector('img').clientWidth > f.style.getPropertyValue('--l') - 3));      // déjà en taille réelle : rien à agrandir
 });
 bande.onscroll = compter; $('#gPrec').onclick = () => aller(rang - 1); $('#gSuiv').onclick = () => aller(rang + 1); $('#gFermer').onclick = () => gal.close();
 gal.onclick = e => { if (e.target === gal) gal.close(); };

@@ -29,7 +29,7 @@ const TROUVE = { fr: 'Résolu ! Le tuyau débranché de la buanderie : l’eau a
 const DEJA = { fr: 'Affaire résolue : c’était le tuyau de la buanderie. « Recommencer » relance l’enquête.', en: 'Case solved: it was the hose in the laundry. “Start again” reopens the case.' };
 const petit = matchMedia('(max-width:860px),(max-height:500px)');      // au téléphone, le message prend la place du titre : il doit poser la question lui-même
 const INVITE = {
-  get fr() { return petit.matches ? 'D’où vient l’eau ? Touchez une pièce, comparez, puis répondez.' : 'Cliquez une pièce : la loupe s’y rend. Comparez, puis répondez.'; },
+  get fr() { return petit.matches ? 'D’où vient l’eau ? Touchez une pièce, comparez, puis répondez.' : 'Cliquez sur une pièce : la loupe s’y rend. Comparez, puis répondez.'; },
   get en() { return petit.matches ? 'Where did the water come from? Tap a room, compare, then answer.' : 'Click a room: the magnifier goes there. Compare, then answer.'; },
 };
 const ENONCE = { fr: 'Le bureau est inondé. Visitez les pièces, comparez, puis donnez votre réponse.', en: 'The study is flooded. Visit the rooms, compare them, then give your answer.' };

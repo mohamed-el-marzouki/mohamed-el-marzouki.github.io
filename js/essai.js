@@ -44,8 +44,8 @@ export function creerEssais(lots, reveiller) {
     p.essai = { boite, ecrire }; ecrire();
   }
 
-  // Toujours dans la section du projet, pour que Tab y mène. Écran large : après le texte, fixé au pied de la maquette. Téléphone : sous la description, ou sous les coordonnées dans Contact.
-  const placer = () => lots.forEach(p => { if (!p.essai) return; const t = document.querySelector(`[data-lot="${p.def.id}"] .txt`); if (!petit.matches) return t.after(p.essai.boite); const a = t.querySelector(p.def.id === 'libre' ? '.canaux' : 'p:not(.genre):not(.stack)'); a.after(p.essai.boite); });
+  // Toujours dans la section du projet, pour que Tab y mène. Écran large : après le texte, fixé au pied de la maquette. Téléphone : sous la liste technique, ou sous les coordonnées dans Contact.
+  const placer = () => lots.forEach(p => { if (!p.essai) return; const t = document.querySelector(`[data-lot="${p.def.id}"] .txt`); if (!petit.matches) return t.after(p.essai.boite); const a = t.querySelector(p.def.id === 'libre' ? '.canaux' : 'ul'); a.after(p.essai.boite); });
   petit.addEventListener('change', placer); placer();
 
   // Clavier : seulement sur le projet affiché, panneau visible, sans raccourci système ni saisie en cours. Un relâchement passe toujours : rien ne reste enfoncé.

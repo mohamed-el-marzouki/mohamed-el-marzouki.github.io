@@ -8,9 +8,9 @@ const MOTS = {
   api: { fr: 'La grue monte les serveurs, puis le pipeline.', en: 'The crane is building the servers, then the pipeline.' },
 };
 const FIN = {
-  web: { fr: 'C’est monté. Et le vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? A one-line email is enough.' },
-  mobile: { fr: 'C’est monté. Et la vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. And yours? A one-line email is enough.' },
-  api: { fr: 'C’est en place. Et chez vous\u00a0? Une ligne par e-mail suffit.', en: 'All in place. And yours? A one-line email is enough.' },
+  web: { fr: 'C’est monté. Et le vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. What about your project? A one-line email is enough.' },
+  mobile: { fr: 'C’est monté. Et la vôtre\u00a0? Une ligne par e-mail suffit.', en: 'Built. What about your project? A one-line email is enough.' },
+  api: { fr: 'C’est en place. Et chez vous\u00a0? Une ligne par e-mail suffit.', en: 'All in place. What about your project? A one-line email is enough.' },
 };
 const OBJET = {
   web: { fr: 'Projet de site ou d’application web', en: 'Website or web app project' },

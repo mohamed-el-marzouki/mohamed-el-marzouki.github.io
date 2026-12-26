@@ -218,7 +218,7 @@ export default {
   ],
   essai: {
     titre: { fr: 'Conduire la moto (1,2\u00a0km de démonstration)', en: 'Ride the bike (1.2\u00a0km demo road)' },
-    invite: { fr: 'Cliquez la route, ou lancez la moto.', en: 'Click the road, or start the bike.' },
+    invite: { fr: 'Cliquez sur la route, ou lancez la moto.', en: 'Click the road, or start the bike.' },
     commandes: [
       { id: 'avancer', type: 'curseur', fr: 'Avancer (km)', en: 'Position (km)', min: 0, max: KM, pas: .01, valeur: 0 },
       { id: 'rouler', type: 'bouton', fr: 'Rouler', en: 'Ride' },

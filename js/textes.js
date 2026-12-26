@@ -3,7 +3,7 @@ export const EN = {
   evite: 'Skip to projects', nProjets: 'Projects', nParcours: 'Experience', nComp: 'Skills', navCv: 'CV <span aria-hidden="true">(FR)</span><span class="vh">(in French)</span>', vueTitre: 'Model display', vPlan: '2D plan', vMaq: '3D model',
   chapo: 'Full-stack and lead developer. I design and ship web and mobile applications, from architecture to deployment.',
   dispo: 'Open to permanent or freelance roles, in Paris', voirProjets: 'See the projects', cv: 'Read my CV (in French)',
-  aide: 'Each plot is a project. Scroll to visit them, or drag the model to turn it.',
+  aide: 'Each plot is a project: pick one to go straight to it, or scroll to visit them all.',
   focaleG: 'Marketplace with escrow payment. Solo project, in development.',
   focaleD: 'Photographers, videographers, drone pilots, editors, sound engineers: the client books a fixed-price service and pays upfront. The money is held, and the professional is paid once the client approves the delivery.',
   focaleP: ['Escrow: paid, held, delivered, released', '10 microservices, one Postgres database each', 'RabbitMQ events: outbox and idempotent consumers', '380 test files: unit, e2e, Playwright'],
@@ -45,7 +45,7 @@ export const EN = {
 };
 export const MOTS = {
   fr: { ecrans: 'Voir les écrans', etude: 'Écrans et étude de cas', libre: 'Votre projet', theme: 'Changer de thème', sur: 'sur', titre: 'Mohamed Anes El Marzouki, développeur full-stack', vue: 'Vue de la maquette', portrait: 'Portrait de Mohamed Anes El Marzouki', agrandir: 'Agrandir : ', loupe: 'Agrandir' },
-  en: { ecrans: 'See the screens', etude: 'Screens and case study', libre: 'Your project', theme: 'Change theme', sur: 'of', titre: 'Mohamed Anes El Marzouki, full-stack developer', vue: 'Model view', portrait: 'Portrait of Mohamed Anes El Marzouki', agrandir: 'Enlarge: ', loupe: 'Enlarge' },
+  en: { ecrans: 'View screenshots', etude: 'Screenshots and case study', libre: 'Your project', theme: 'Change theme', sur: 'of', titre: 'Mohamed Anes El Marzouki, full-stack developer', vue: 'Model view', portrait: 'Portrait of Mohamed Anes El Marzouki', agrandir: 'Enlarge: ', loupe: 'Enlarge' },
 };
 export const TECHNOS = [
   [['Langages', 'Languages'], ['TypeScript', 'JavaScript', 'Python', 'PHP', 'Java', 'C#', 'Kotlin', 'Bash']],
@@ -54,6 +54,8 @@ export const TECHNOS = [
   [['Mobile et données', 'Mobile and data'], ['Flutter', 'React Native', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis']],
   [['DevOps', 'DevOps'], ['Docker', 'GitLab', 'CI/CD', 'Linux', 'APISIX']],
 ];
+// Largeur et hauteur des captures (924 × 540 sinon) : la galerie réserve leur place avant qu'elles arrivent
+export const TAILLES = { 'focale-4': [1440, 810], 'focale-5': [1440, 810], 'focale-6': [1440, 810], 'focale-7': [1440, 810], centi: [1600, 900], 'centi-2': [1600, 900], bureau: [1600, 900], logareth: [1600, 889], vinbot: [1600, 892] };
 // [fichier, légende fr, légende en]
 export const GALERIES = {
   focale: { nom: 'Focale', vues: [['focale-4', 'Suivi du séquestre côté client', 'Escrow tracking, client side'], ['focale-5', 'Revenus côté prestataire', 'Earnings, provider side'], ['focale-6', 'Indicateurs du back-office', 'Back-office metrics'], ['focale-7', 'Modération des annonces', 'Listing moderation']],

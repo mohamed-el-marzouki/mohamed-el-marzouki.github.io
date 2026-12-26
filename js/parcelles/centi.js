@@ -93,7 +93,7 @@ export default {
   ],
   essai: {
     titre: { fr: 'Quel objet se cache derrière le mur ?', en: 'Which object is hiding behind the wall?' },
-    invite: { fr: 'Cliquez un cube pour le retourner, puis devinez.', en: 'Click a cube to flip it, then guess.' },
+    invite: { fr: 'Cliquez sur un cube pour le retourner, puis devinez.', en: 'Click a cube to flip it, then guess.' },
     get cadre() { return nuit ? { c: [0, 1.95, -.2], az: 17, el: 20, f: 26, l: 14, h: 10.8 } : { c: [0, 2.5, -.4], az: 17, el: 20, f: 26, l: 14.4, h: 9.7 }; },
     commandes: [...OBJETS.map(({ id, fr, en }) => ({ id, type: 'bouton', fr, en })), { id: 'nouvelle', type: 'bouton', fr: 'Nouvelle manche', en: 'New round' }],
   },

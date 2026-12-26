@@ -26,9 +26,12 @@ const LARGE = 37;                                                 // rayon écla
 const VERS_CLE = new THREE.Vector3(), HAUT = new THREE.Vector3(0, 1, 0);
 
 export async function demarrer(o) {
-  const $ = s => document.querySelector(s), boite = $('#scene'), toile = $('#toile'), calque = $('#etiquettes'), reperes = $('#reperes'), plat = $('#plat');
+  const $ = s => document.querySelector(s), boite = $('#scene'), toile = $('#toile'), calque = $('#etiquettes'), reperes = $('#reperes'), plat = $('#plat'), galerie = $('#galerie');
   const calme = matchMedia('(prefers-reduced-motion: reduce)'), etroit = matchMedia('(max-width:860px) and (min-height:501px)');
   const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  // Pas de carte graphique (bureau à distance, machine virtuelle) : le processeur dessinerait tout et la page ramerait. main.js passe alors en version texte.
+  const gl = rendu.getContext(), carte = gl.getExtension('WEBGL_debug_renderer_info');
+  if (/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(carte ? carte.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) { rendu.dispose(); throw new Error('rendu logiciel'); }
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap; rendu.shadowMap.autoUpdate = false; rendu.toneMapping = THREE.CustomToneMapping;
   const monde = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 3, 400), { ciel, cle, contre } = creerLumieres(monde), relever = creerReleve(rendu, monde);
   cam.layers.enable(1); creerGrain(rendu); let reflets = creerReflets(rendu);
@@ -55,12 +58,15 @@ export async function demarrer(o) {
   // Plan de situation (2D) : les mêmes neuf parcelles, vues de dessus
   $('#situation').innerHTML = PLAN.map(([, , c, r], i) => `<rect data-case="${i}" x="${(c + 2) / 2 * 33 + .5}" y="${(r + 2) / 2 * 33 + .5}" width="29" height="29"/>`).join('');
   const cases = PLAN.map((_, i) => $(`#situation [data-case="${i}"]`));
+  // Aller à une parcelle, depuis le plan ou la maquette. Contact passe par le lien du menu : main.js le garde en vue pendant que la page grandit.
+  const allerA = id => id === 'libre' ? $('nav a[href="#contact"]').click() : document.getElementById(id).scrollIntoView();
+  $('#situation').onclick = ev => { const c = ev.target.closest('rect')?.dataset.case; if (c) allerA(PLAN[c][0].id); };
 
   let nuit = o.sombre, lg = o.langue, nomLibre = o.libre, P;
   const ecrire = () => lots.forEach(p => {
     const c = p.cv.getContext('2d'); c.clearRect(0, 0, 1400, 150); c.fillStyle = P.encre;
     c.font = '600 104px "Funnel Display","Avenir Next",sans-serif'; c.textBaseline = 'middle'; c.fillText(p.nom || nomLibre, 6, 78); p.tx.needsUpdate = true;
-    p.etiq.forEach(e => e.b.textContent = e.d[lg]); p.titre.b.textContent = p.nom || nomLibre;
+    p.etiq.forEach(e => e.b.textContent = e.d[lg]); p.titre.b.textContent = p.nom || nomLibre; cases[p.i].innerHTML = `<title>${p.nom || nomLibre}</title>`;
   });
   function theme(n) {
     nuit = n; const nom = n ? 'nuit' : 'jour', u = salle.u; P = PALETTES[nom];
@@ -121,11 +127,12 @@ export async function demarrer(o) {
     cible = v; const c = plat.getBoundingClientRect(); return c.top <= 0 && c.bottom >= innerHeight;   // la partie 2D couvre-t-elle tout ?
   }
 
-  let avant = performance.now(), etat = '', compte = 0, survol = null, pause = o.pause, arret = false;
+  let avant = performance.now(), etat = '', compte = 0, survol = null, pause = o.pause, arret = false, derriere = 0;
   const dr = new THREE.Vector3(), ha = new THREE.Vector3(), vs = new THREE.Vector3();
   function image(ts) {
     if (arret) return; requestAnimationFrame(image);
     const brut = Math.max(0, ts - avant), dt = Math.min(brut / 1000, .05); avant = ts;
+    if ((derriere = galerie.open ? derriere + 1 : 0) > 3) return;          // galerie ouverte : rien à dessiner derrière. Quelques images d'abord, pour qu'Octave arrête sa musique
     const couvert = defilement(), r = plat.getBoundingClientRect(), cache = etroit.matches ? r.top < innerHeight * .46 && r.bottom > innerHeight * .3 : r.top < innerHeight - 30 && r.bottom > innerHeight - 175;
     reperes.classList.toggle('cache', cache); essais.cacher(cache || plan2d);
     if (couvert || document.hidden) { if (couvert) essais.montrer(null); if (calme.matches) pos = cible; return; }
@@ -268,7 +275,7 @@ export async function demarrer(o) {
     if (!plan2d) { tourC = clamp(prise.t - x * .28, -75, 75); if (ev.pointerType === 'mouse') basculeC = clamp(prise.b + y * .15, -16, 40); }
   };
   const poser = () => { prise = null; toile.classList.remove('saisi'); };
-  toile.onpointerup = ev => { if (lever(ev.pointerId, 'haut') || prise?.id !== ev.pointerId) return; if (prise.loin < 6) { const p = viser(ev); if (p && p !== etapes[actif].lot) document.getElementById(p.def.id === 'libre' ? 'contact' : p.def.id).scrollIntoView(); } poser(); };
+  toile.onpointerup = ev => { if (lever(ev.pointerId, 'haut') || prise?.id !== ev.pointerId) return; if (prise.loin < 6) { const p = viser(ev); if (p && p !== etapes[actif].lot) allerA(p.def.id); } poser(); };
   toile.onpointercancel = toile.onlostpointercapture = ev => { lever(ev.pointerId, 'annule'); if (prise?.id === ev.pointerId) poser(); };
   toile.onpointerleave = () => { survol = null; };
   document.querySelectorAll('[name=vue]').forEach(r => { r.onchange = () => { plan2d = r.value === 'plan' && r.checked; tourC = basculeC = 0; if (plan2d) essais.ranger(); sale = true; }; if (r.checked && r.value === 'plan') plan2d = true; });
@@ -293,6 +300,7 @@ export async function demarrer(o) {
     lots.forEach(q => q.group.visible = q === p); cam.position.set(p.x, 40, p.z + 20); cam.lookAt(p.x, 0, p.z); cam.updateMatrixWorld(); cle.position.set(p.x, 60, p.z + 9); cle.target.position.set(p.x, 0, p.z);
     p.vu = 1; relever(p); p.vu = 0; rendu.shadowMap.needsUpdate = true; rendu.render(monde, cam); await souffler();
   }
+  if (rendu.getContext().isContextLost()) texteSeul(true);      // perdu pendant la construction
   toile.classList.add('prete'); debut = performance.now() + (calme.matches ? 0 : 450); avant = performance.now(); requestAnimationFrame(image);
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { const n = nuit; compiler(!n); theme(n); }), 2600);
   return { theme, pause(v) { pause = v; if (v) lots.forEach(p => p.eveil = false); sale = true; }, langue(l, t) { lg = l; nomLibre = t; ecrire(); essais.langue(l); sale = true; } };

@@ -44,9 +44,9 @@ main{position:relative;pointer-events:none}
 main>*{position:relative}
 .s3d{min-height:100svh;padding:calc(var(--tete) + 40px) var(--marge) 72px;display:flex;align-items:center}
 .s3d .txt{pointer-events:auto;width:var(--col);display:grid;gap:18px;justify-items:start}
-.projet{min-height:125svh}
-/* Le texte se fixe au milieu de l'écran pendant que la caméra travaille */
-@media(min-width:1100px) and (min-height:720px){.projet{min-height:215svh;align-items:flex-start;padding-top:var(--tete);padding-bottom:0}.projet .txt{position:sticky;top:var(--tete);height:calc(100svh - var(--tete));align-content:center}}
+.projet{min-height:125svh;align-items:flex-start}
+/* Le texte se fixe au milieu de l'écran pendant que la caméra travaille. Seuils en em (1100 × 720 px) : avec un texte agrandi, il défile normalement au lieu d'être coupé */
+@media(min-width:68.75em) and (min-height:45em){.projet{min-height:215svh;align-items:flex-start;padding-top:var(--tete);padding-bottom:0}.projet .txt{position:sticky;top:var(--tete);height:calc(100svh - var(--tete));align-content:center}}
 .portrait{border-radius:4px;object-fit:cover}
 .chapo{font-size:clamp(1.1875rem,1.55vw,1.375rem);line-height:1.45}
 .dispo{font-weight:600;display:flex;align-items:center;gap:10px}.dispo::before{content:"";width:10px;height:10px;background:var(--accent);flex:none}
@@ -64,7 +64,7 @@ main>*{position:relative}
 
 #reperes{position:fixed;z-index:3;right:var(--marge);bottom:26px;display:grid;grid-template-columns:auto auto;align-items:end;gap:12px;transition:opacity .3s,visibility .3s}
 #reperes.cache{opacity:0;visibility:hidden}
-#situation{justify-self:end;width:76px;height:76px;overflow:visible}#situation rect{fill:var(--feuille);stroke:var(--encre);stroke-width:1;transition:fill .3s}
+#situation{justify-self:end;width:84px;height:84px;overflow:visible}#situation rect:hover{fill:var(--doux)}#situation rect{cursor:pointer;fill:var(--feuille);stroke:var(--encre);stroke-width:1;transition:fill .3s}
 #pause{justify-self:start;display:flex;align-items:center;justify-content:center;gap:9px;min-width:44px;height:44px;padding:0 11px;border:1.5px solid var(--encre);border-radius:5px;background:var(--fond);font-weight:600;font-size:.9375rem;cursor:pointer}#pause:hover{background:color-mix(in srgb,var(--encre) 12%,var(--fond))}
 #pause i{width:10px;height:12px;background:linear-gradient(90deg,currentColor 3px,transparent 0 7px,currentColor 0)}#pause.arret i{clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
 #vue{grid-column:1/3;border:1.5px solid var(--encre);border-radius:5px;margin:0;padding:3px;display:flex;background:var(--fond)}
@@ -100,10 +100,10 @@ dialog::backdrop{background:#0b0d10b8}body:has(dialog[open]){overflow:hidden}
 dialog button{border:1.5px solid var(--encre);background:none;border-radius:4px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}dialog button:hover{background:var(--encre);color:var(--fond)}
 .gCorps{padding:24px}
 #gBande{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#gBande figure{flex:0 0 100%;margin:0;scroll-snap-align:center}#gBande img{display:block;max-width:100%;max-height:calc(92svh - 230px);margin:auto;border:1px solid var(--trait);border-radius:3px}#gBande a{display:block}#gBande a:focus-visible{outline-offset:-3px}#gBande .loupe{display:none}#gBande figcaption{padding-top:10px;text-align:center;color:var(--doux)}
+#gBande figure{flex:0 0 100%;margin:0;scroll-snap-align:center}#gBande img{display:block;--hm:calc(92svh - 230px);width:min(100%,var(--l)*1px,var(--hm)*var(--l)/var(--h));aspect-ratio:var(--l)/var(--h);margin:auto;border:1px solid var(--trait);border-radius:3px}#gBande a{display:block}#gBande a:focus-visible{outline-offset:-3px}#gBande figure:not(.pleine)>a{cursor:zoom-in}#gBande .loupe{display:inline-flex;margin-left:14px;font-weight:600}#gBande .pleine .loupe{display:none}#gBande figcaption{padding-top:10px;text-align:center;color:var(--doux)}
 .gNav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.gNav[hidden]{display:none}
 /* Étude de cas : ses premières lignes se voient dès l'ouverture */
-@media(min-width:861px) and (min-height:700px){.recit #gBande img{max-height:calc(92svh - 320px)}}
+@media(min-width:861px) and (min-height:700px){.recit #gBande img{--hm:calc(92svh - 320px)}}
 #gRecit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 44px}#gRecit:not(:empty){margin-top:36px}#gRecit h3{margin-bottom:8px}#gRecit p{font-size:1rem}
 
 /* À essayer : les commandes de la maquette, comme un cartouche de plan */
@@ -125,7 +125,7 @@ dialog button{border:1.5px solid var(--encre);background:none;border-radius:4px;
 /* Safari dessine une poignée blanche : un contour la détache du fond */
 @supports (font:-apple-system-body){.curseur input{filter:drop-shadow(0 0 1px var(--encre)) drop-shadow(0 0 .5px var(--encre))}}
 /* Dans le texte du projet, sur téléphone */
-.txt .essai .commandes{max-width:520px}.txt .essai{width:100%;max-width:none;background:none;border-width:1px 0 0;border-radius:0;border-color:var(--trait);padding:14px 0 0}.contact .txt .essai{border-top:0;padding-top:0}.txt .essaiDit,.txt .essaiTitre{grid-area:1/1;align-self:center}.txt .essai{grid-template-rows:minmax(2.7em,auto)}.txt .essai:has(.essaiDit:not(:empty)) .essaiTitre{visibility:hidden}
+.txt .essai .commandes{max-width:520px}.txt .essai{width:100%;max-width:none;background:none;border-width:1px 0 0;border-radius:0;border-color:var(--trait);padding:14px 0 0}.txt ul+.essai{border-top:0;padding-top:0}.txt .essaiDit,.txt .essaiTitre{grid-area:1/1;align-self:center}.txt .essai{grid-template-rows:minmax(2.7em,auto)}.txt .essai:has(.essaiDit:not(:empty)) .essaiTitre{visibility:hidden}
 .sans3d :is(.essai,.si3d){display:none}
 
 /* Sans WebGL : le texte prend la place et les captures d'écran remplacent les maquettes. */
@@ -136,24 +136,24 @@ dialog button{border:1.5px solid var(--encre);background:none;border-radius:4px;
 @media(max-width:1080px){#situation{display:none}#pause span{display:none}#vue{grid-column:2}#reperes{gap:8px;align-items:center}}
 @media(prefers-reduced-motion:reduce){#pause{display:none}}
 /* Fenêtres basses (portables) : tout le projet tient à l'écran, bouton des captures compris */
-@media(max-height:719px) and (min-width:861px),(max-width:1099px) and (min-width:861px){.projet{align-items:flex-start}}
 @media(max-height:820px) and (min-width:861px){.s3d{padding-top:calc(var(--tete) + 26px);padding-bottom:40px}.s3d .txt{gap:12px}.projet h2{font-size:clamp(2.2rem,4vw,3.3rem)}.projet li{padding:5px 0}}
-@media(min-width:1100px) and (min-height:720px) and (max-height:820px){.projet{padding-top:var(--tete);padding-bottom:0}}
-@media(max-height:500px){:root{--col:40vw}.s3d{padding-top:calc(var(--tete) + 14px)}.s3d .txt{gap:10px}.s3d{align-items:flex-start}h1{font-size:2rem}h2,.projet h2{font-size:2rem}.portrait{display:none}#reperes{bottom:12px}#etiquettes b{font-size:.8125rem;padding:5px 7px}}
+@media(min-width:68.75em) and (min-height:45em) and (max-height:820px){.projet{padding-top:var(--tete);padding-bottom:0}}
+@media(max-height:500px){:root{--col:40vw}.s3d{padding-top:calc(var(--tete) + 14px)}.s3d .txt{gap:10px}.s3d{align-items:flex-start}h1{font-size:2rem}h2,.projet h2{font-size:2rem}.portrait{display:none}#reperes{bottom:12px}#etiquettes b{font-size:.8125rem;padding:5px 7px}
+  .accueil.s3d{padding-top:calc(var(--tete) + 8px)}.accueil .chapo{font-size:1rem;line-height:1.35}.accueil .dispo{font-size:.9375rem}.accueil .actions{margin-top:0}.accueil .bouton{padding:10px 20px}}
 @media(max-width:860px){
   :root{--tete:56px}
   header{gap:12px}.nom{gap:9px}.nom svg{width:30px;height:30px}.prenom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #menu{display:block;width:auto!important;padding:0 12px;border-radius:4px!important}
-  nav{position:absolute;inset:100% 0 auto;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--marge) 16px;background:var(--fond);border-bottom:1px solid var(--trait);visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}
+  nav{position:absolute;inset:100% 0 auto;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--marge) 16px;background:var(--fond);border-bottom:1px solid var(--trait);visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s;max-height:calc(100dvh - var(--tete));overflow-y:auto;overscroll-behavior:contain}
   nav.ouvert{visibility:visible;opacity:1;transition:opacity .2s}nav a{padding:14px 0;font:500 1.375rem var(--titre);border-bottom:1px solid var(--trait)!important}nav .navCv{padding:14px 0;border:0!important;border-radius:0;line-height:inherit}nav .navCv:hover{background:none;color:inherit}
   #plat section{scroll-margin-top:var(--tete)}
   .annees{display:none}.planning article{display:block;padding:18px 0}.planning article>div:first-child{padding:0}.ligne{height:12px;margin:14px 0 12px;background:var(--trait)}.ligne b{top:0;height:12px}.quand,.quoi{padding:0}
   #plat #competences{scroll-margin-top:calc(var(--tete) + 32px)}
   .avis,.poles{grid-template-columns:1fr}#technos>div{grid-template-columns:1fr;gap:12px}
-  .gCorps{padding:14px 12px}.gTete{padding:10px 12px}#gBande img{max-height:none}dialog{width:100vw;max-width:100vw}
-  #gBande .loupe{display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:600}
+  .gCorps{padding:14px 12px}.gTete{padding:10px 12px}#gBande img{--hm:999svh}dialog{width:100vw;max-width:100vw}
+  #gBande .loupe{display:flex;align-items:center;justify-content:center;min-height:44px;margin-left:0}
 }
-@media(max-height:500px){#gBande img{max-height:calc(92svh - 184px);width:auto}.gTete{padding:4px 12px}.gCorps{padding-top:8px}.gNav{margin-top:6px}}
+@media(max-height:500px){#gBande img{--hm:calc(92svh - 184px)}.gTete{padding:4px 12px}.gCorps{padding-top:8px}.gNav{margin-top:6px}}
 /* Téléphone et tablette en portrait : la maquette reste en haut, le texte défile dessous */
 @media(max-width:860px) and (min-height:501px){
   :root{--haut:calc(var(--tete) + 40svh)}
@@ -163,7 +163,7 @@ dialog button{border:1.5px solid var(--encre);background:none;border-radius:4px;
   .s3d{min-height:calc(100svh - var(--haut));padding-block:32px 64px;align-items:flex-start;scroll-margin-top:var(--haut)}.s3d .txt{width:100%;gap:16px}
   .projet{min-height:100svh}
   .accueil .txt{grid-template-columns:auto 1fr;align-items:center}.accueil .txt>:not(.portrait,h1){grid-column:1/-1}.accueil h1{font-size:clamp(1.875rem,8.6vw,2.875rem)}.portrait{width:68px;height:68px}
-  #reperes{top:calc(var(--haut) - 49px);bottom:auto;left:var(--marge);right:var(--marge);justify-content:space-between;pointer-events:none}#reperes>*{pointer-events:auto}#vue{padding:2px}#vue span{padding:6px 12px;font-size:0.875rem}
+  #reperes{top:calc(var(--haut) - 49px);bottom:auto;left:var(--marge);right:var(--marge);justify-content:space-between;pointer-events:none}#reperes>*{pointer-events:auto}#vue{padding:2px}#vue span{padding:6px 12px;font-size:0.875rem}#vue input{inset:-5px 0;height:calc(100% + 10px)}
   #etiquettes span{font-size:0.75rem}#etiquettes b{padding:4px 6px}
   .contact{margin-top:40svh}.sans3d .contact{margin-top:0}
   .s3d a,.s3d button{scroll-margin-block:calc(var(--haut) + 12px) 24px}

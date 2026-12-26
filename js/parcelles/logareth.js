@@ -32,7 +32,7 @@ export default {
   ],
   essai: {
     titre: { fr: 'Envoyez une requête\u00a0: une seule structure la reçoit', en: 'Send a request: only one organisation receives it' },
-    invite: { fr: 'Cliquez une tribune pour changer de structure.', en: 'Click a stand to switch organisation.' },
+    invite: { fr: 'Cliquez sur une tribune pour changer de structure.', en: 'Click a stand to switch organisation.' },
     commandes: [
       { id: 'structure', type: 'choix', valeur: '', fr: 'Structure', en: 'Organisation', options: ['a', 'b', 'c'].map((v, i) => ({ v, fr: NOMS[i], en: NOMS[i] })) },
       { id: 'requete', type: 'bouton', ...REQUETE },          // une fois la requête reçue, le même bouton propose de viser la structure voisine
